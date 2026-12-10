@@ -1501,6 +1501,107 @@
      }
     }
    }
+  },
+  "/api/v1/pulse": {
+   "get": {
+    "tags": [
+     "insights"
+    ],
+    "summary": "Get Pulse",
+    "description": "Neighbourhood Pulse: public aggregates for the city or one area.",
+    "operationId": "get_pulse_api_v1_pulse_get",
+    "parameters": [
+     {
+      "name": "area",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 80
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Area"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PulseOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/activity": {
+   "get": {
+    "tags": [
+     "insights"
+    ],
+    "summary": "Get Activity",
+    "description": "Recent public moments across the city, without names.",
+    "operationId": "get_activity_api_v1_activity_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 50,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ActivityItem"
+         },
+         "title": "Response Get Activity Api V1 Activity Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -1522,6 +1623,45 @@
      "reason_required"
     ],
     "title": "ActionOut"
+   },
+   "ActivityItem": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "issue_id": {
+      "type": "integer",
+      "title": "Issue Id"
+     },
+     "ref": {
+      "type": "string",
+      "title": "Ref"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "category_slug": {
+      "type": "string",
+      "title": "Category Slug"
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "issue_id",
+     "ref",
+     "title",
+     "category_slug",
+     "at"
+    ],
+    "title": "ActivityItem"
    },
    "AppealDecisionIn": {
     "properties": {
@@ -1924,6 +2064,36 @@
     ],
     "title": "CategoryOut"
    },
+   "CategoryPulse": {
+    "properties": {
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "open": {
+      "type": "integer",
+      "title": "Open"
+     },
+     "median_age_days": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Median Age Days"
+     }
+    },
+    "type": "object",
+    "required": [
+     "slug",
+     "open",
+     "median_age_days"
+    ],
+    "title": "CategoryPulse"
+   },
    "CategoryUpdateIn": {
     "properties": {
      "slug": {
@@ -2051,6 +2221,37 @@
     ],
     "title": "DecisionIn"
    },
+   "Durability": {
+    "properties": {
+     "verified": {
+      "type": "integer",
+      "title": "Verified"
+     },
+     "held": {
+      "type": "integer",
+      "title": "Held"
+     },
+     "rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
+     }
+    },
+    "type": "object",
+    "required": [
+     "verified",
+     "held",
+     "rate"
+    ],
+    "title": "Durability",
+    "description": "Of fixes verified at least WATCH_DAYS ago, how many stayed fixed."
+   },
    "EvidenceOut": {
     "properties": {
      "id": {
@@ -2175,6 +2376,34 @@
      "created_at"
     ],
     "title": "HeldNote"
+   },
+   "Hotspot": {
+    "properties": {
+     "lat": {
+      "type": "number",
+      "title": "Lat"
+     },
+     "lng": {
+      "type": "number",
+      "title": "Lng"
+     },
+     "issues": {
+      "type": "integer",
+      "title": "Issues"
+     },
+     "top_category": {
+      "type": "string",
+      "title": "Top Category"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lat",
+     "lng",
+     "issues",
+     "top_category"
+    ],
+    "title": "Hotspot"
    },
    "IssueDetail": {
     "properties": {
@@ -3182,6 +3411,146 @@
     ],
     "title": "PriorityPart"
    },
+   "PulseArea": {
+    "properties": {
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "slug",
+     "name"
+    ],
+    "title": "PulseArea"
+   },
+   "PulseCounts": {
+    "properties": {
+     "open": {
+      "type": "integer",
+      "title": "Open"
+     },
+     "new_30d": {
+      "type": "integer",
+      "title": "New 30D"
+     },
+     "verified_30d": {
+      "type": "integer",
+      "title": "Verified 30D"
+     },
+     "recurring_open": {
+      "type": "integer",
+      "title": "Recurring Open"
+     },
+     "issues_total": {
+      "type": "integer",
+      "title": "Issues Total"
+     },
+     "reports_total": {
+      "type": "integer",
+      "title": "Reports Total"
+     },
+     "reports_connected": {
+      "type": "integer",
+      "title": "Reports Connected"
+     }
+    },
+    "type": "object",
+    "required": [
+     "open",
+     "new_30d",
+     "verified_30d",
+     "recurring_open",
+     "issues_total",
+     "reports_total",
+     "reports_connected"
+    ],
+    "title": "PulseCounts"
+   },
+   "PulseOut": {
+    "properties": {
+     "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Generated At"
+     },
+     "area": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PulseArea"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "counts": {
+      "$ref": "#/components/schemas/PulseCounts"
+     },
+     "median_days_to_verified_fix": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Median Days To Verified Fix"
+     },
+     "durability": {
+      "$ref": "#/components/schemas/Durability"
+     },
+     "weekly": {
+      "items": {
+       "$ref": "#/components/schemas/WeekPoint"
+      },
+      "type": "array",
+      "title": "Weekly"
+     },
+     "categories": {
+      "items": {
+       "$ref": "#/components/schemas/CategoryPulse"
+      },
+      "type": "array",
+      "title": "Categories"
+     },
+     "hotspots": {
+      "items": {
+       "$ref": "#/components/schemas/Hotspot"
+      },
+      "type": "array",
+      "title": "Hotspots"
+     },
+     "hotspot_min_issues": {
+      "type": "integer",
+      "title": "Hotspot Min Issues"
+     },
+     "synthetic_share": {
+      "type": "number",
+      "title": "Synthetic Share"
+     }
+    },
+    "type": "object",
+    "required": [
+     "generated_at",
+     "area",
+     "counts",
+     "median_days_to_verified_fix",
+     "durability",
+     "weekly",
+     "categories",
+     "hotspots",
+     "hotspot_min_issues",
+     "synthetic_share"
+    ],
+    "title": "PulseOut"
+   },
    "QueueItem": {
     "properties": {
      "report_id": {
@@ -3923,6 +4292,30 @@
      "type"
     ],
     "title": "ValidationError"
+   },
+   "WeekPoint": {
+    "properties": {
+     "week_start": {
+      "type": "string",
+      "format": "date",
+      "title": "Week Start"
+     },
+     "reported": {
+      "type": "integer",
+      "title": "Reported"
+     },
+     "verified": {
+      "type": "integer",
+      "title": "Verified"
+     }
+    },
+    "type": "object",
+    "required": [
+     "week_start",
+     "reported",
+     "verified"
+    ],
+    "title": "WeekPoint"
    }
   }
  }

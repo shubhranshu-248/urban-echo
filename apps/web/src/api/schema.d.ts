@@ -4,2447 +4,2658 @@
  */
 
 export interface paths {
-  '/api/v1/health': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Health */
-    get: operations['health_api_v1_health_get']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/auth/register': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Register */
-    post: operations['register_api_v1_auth_register_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/auth/login': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Login */
-    post: operations['login_api_v1_auth_login_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/auth/logout': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Logout */
-    post: operations['logout_api_v1_auth_logout_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/me': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Me */
-    get: operations['me_api_v1_me_get']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/admin/users/{user_id}/role': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    /** Update Role */
-    put: operations['update_role_api_v1_admin_users__user_id__role_put']
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/categories': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** List Categories */
-    get: operations['list_categories_api_v1_categories_get']
-    put?: never
-    /** Create Category */
-    post: operations['create_category_api_v1_categories_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/categories/{category_id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    /** Update Category */
-    put: operations['update_category_api_v1_categories__category_id__put']
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/areas': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** List Areas */
-    get: operations['list_areas_api_v1_areas_get']
-    put?: never
-    /** Create Area */
-    post: operations['create_area_api_v1_areas_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/areas/{slug}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Get Area */
-    get: operations['get_area_api_v1_areas__slug__get']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/issues': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** List Issues */
-    get: operations['list_issues_api_v1_issues_get']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/issues/nearby': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Nearby
-     * @description Candidate issues for a pin, scored and explained (matching engine v1).
-     */
-    get: operations['nearby_api_v1_issues_nearby_get']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/issues/{issue_id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Get Issue */
-    get: operations['get_issue_api_v1_issues__issue_id__get']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    /**
-     * Edit Title
-     * @description Auto titles are generic; moderators make them specific (e.g. name the landmark).
-     */
-    patch: operations['edit_title_api_v1_issues__issue_id__patch']
-    trace?: never
-  }
-  '/api/v1/reports': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Create Report */
-    post: operations['create_report_api_v1_reports_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/evidence': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Upload Evidence */
-    post: operations['upload_evidence_api_v1_evidence_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/media/{evidence_id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Media */
-    get: operations['media_api_v1_media__evidence_id__get']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/me/reports': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** My Reports */
-    get: operations['my_reports_api_v1_me_reports_get']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/issues/{issue_id}/links': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Link Issues
-     * @description Moderators link issues without merging anything (report 28.2).
-     *
-     *     Recurrence links are created by the system when a fixed problem comes back.
-     */
-    post: operations['link_issues_api_v1_issues__issue_id__links_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/issues/{issue_id}/transitions': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Transition
-     * @description Move an issue along the lifecycle. The state machine checks role and reason.
-     */
-    post: operations['transition_api_v1_issues__issue_id__transitions_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/issues/{issue_id}/resolutions': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Submit Resolution */
-    post: operations['submit_resolution_api_v1_issues__issue_id__resolutions_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/issues/{issue_id}/resolutions/{resolution_id}/decision': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Decide */
-    post: operations['decide_api_v1_issues__issue_id__resolutions__resolution_id__decision_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/issues/{issue_id}/notes': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Add Note */
-    post: operations['add_note_api_v1_issues__issue_id__notes_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/admin/sweep': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Sweep
-     * @description Close issues whose watch period passed (also runs automatically on reads).
-     */
-    post: operations['sweep_api_v1_admin_sweep_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/moderation/queue': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Get Queue */
-    get: operations['get_queue_api_v1_moderation_queue_get']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/moderation/reports/{report_id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Moderate */
-    post: operations['moderate_api_v1_moderation_reports__report_id__post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/reports/{report_id}/appeal': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Appeal */
-    post: operations['appeal_api_v1_reports__report_id__appeal_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/moderation/reports/{report_id}/appeal': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Decide Appeal */
-    post: operations['decide_appeal_api_v1_moderation_reports__report_id__appeal_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/moderation/notes/{note_id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Moderate Note */
-    post: operations['moderate_note_api_v1_moderation_notes__note_id__post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/admin/users': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * List Users
-     * @description Real accounts only; suspended synthetic demo residents are left out.
-     */
-    get: operations['list_users_api_v1_admin_users_get']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
+    "/api/v1/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Health */
+        get: operations["health_api_v1_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register */
+        post: operations["register_api_v1_auth_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login */
+        post: operations["login_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logout */
+        post: operations["logout_api_v1_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Me */
+        get: operations["me_api_v1_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{user_id}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Role */
+        put: operations["update_role_api_v1_admin_users__user_id__role_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Categories */
+        get: operations["list_categories_api_v1_categories_get"];
+        put?: never;
+        /** Create Category */
+        post: operations["create_category_api_v1_categories_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/categories/{category_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Category */
+        put: operations["update_category_api_v1_categories__category_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Areas */
+        get: operations["list_areas_api_v1_areas_get"];
+        put?: never;
+        /** Create Area */
+        post: operations["create_area_api_v1_areas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/areas/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Area */
+        get: operations["get_area_api_v1_areas__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Issues */
+        get: operations["list_issues_api_v1_issues_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/nearby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Nearby
+         * @description Candidate issues for a pin, scored and explained (matching engine v1).
+         */
+        get: operations["nearby_api_v1_issues_nearby_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Issue */
+        get: operations["get_issue_api_v1_issues__issue_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit Title
+         * @description Auto titles are generic; moderators make them specific (e.g. name the landmark).
+         */
+        patch: operations["edit_title_api_v1_issues__issue_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Report */
+        post: operations["create_report_api_v1_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Evidence */
+        post: operations["upload_evidence_api_v1_evidence_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media/{evidence_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Media */
+        get: operations["media_api_v1_media__evidence_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Reports */
+        get: operations["my_reports_api_v1_me_reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Link Issues
+         * @description Moderators link issues without merging anything (report 28.2).
+         *
+         *     Recurrence links are created by the system when a fixed problem comes back.
+         */
+        post: operations["link_issues_api_v1_issues__issue_id__links_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/transitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transition
+         * @description Move an issue along the lifecycle. The state machine checks role and reason.
+         */
+        post: operations["transition_api_v1_issues__issue_id__transitions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/resolutions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Resolution */
+        post: operations["submit_resolution_api_v1_issues__issue_id__resolutions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/resolutions/{resolution_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_v1_issues__issue_id__resolutions__resolution_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Note */
+        post: operations["add_note_api_v1_issues__issue_id__notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/sweep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sweep
+         * @description Close issues whose watch period passed (also runs automatically on reads).
+         */
+        post: operations["sweep_api_v1_admin_sweep_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Queue */
+        get: operations["get_queue_api_v1_moderation_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Moderate */
+        post: operations["moderate_api_v1_moderation_reports__report_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{report_id}/appeal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Appeal */
+        post: operations["appeal_api_v1_reports__report_id__appeal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/reports/{report_id}/appeal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Appeal */
+        post: operations["decide_appeal_api_v1_moderation_reports__report_id__appeal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/notes/{note_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Moderate Note */
+        post: operations["moderate_note_api_v1_moderation_notes__note_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Users
+         * @description Real accounts only; suspended synthetic demo residents are left out.
+         */
+        get: operations["list_users_api_v1_admin_users_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pulse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pulse
+         * @description Neighbourhood Pulse: public aggregates for the city or one area.
+         */
+        get: operations["get_pulse_api_v1_pulse_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Activity
+         * @description Recent public moments across the city, without names.
+         */
+        get: operations["get_activity_api_v1_activity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
-export type webhooks = Record<string, never>
+export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    /** ActionOut */
-    ActionOut: {
-      /** Name */
-      name: string
-      /** Reason Required */
-      reason_required: boolean
-    }
-    /** AppealDecisionIn */
-    AppealDecisionIn: {
-      /** Overturn */
-      overturn: boolean
-      /** Note */
-      note: string
-    }
-    /** AppealIn */
-    AppealIn: {
-      /** Reason */
-      reason: string
-    }
-    /** AreaIn */
-    AreaIn: {
-      /** Slug */
-      slug: string
-      /** Name */
-      name: string
-      /** Parent Id */
-      parent_id?: number | null
-      /** Boundary */
-      boundary: {
-        [key: string]: unknown
-      }
-    }
-    /** AreaOut */
-    AreaOut: {
-      /** Id */
-      id: number
-      /** Slug */
-      slug: string
-      /** Name */
-      name: string
-      /** Parent Id */
-      parent_id: number | null
-      /** Boundary */
-      boundary: {
-        [key: string]: unknown
-      }
-    }
-    /** AreaSummary */
-    AreaSummary: {
-      /** Id */
-      id: number
-      /** Slug */
-      slug: string
-      /** Name */
-      name: string
-      /** Parent Id */
-      parent_id: number | null
-    }
-    /** Body_upload_evidence_api_v1_evidence_post */
-    Body_upload_evidence_api_v1_evidence_post: {
-      /**
-       * File
-       * Format: binary
-       * @description JPEG, PNG or WebP photo
-       */
-      file: string
-      /** Photo Lat */
-      photo_lat?: number | null
-      /** Photo Lng */
-      photo_lng?: number | null
-      /** Photo Taken At */
-      photo_taken_at?: string | null
-      /** Pin Lat */
-      pin_lat?: number | null
-      /** Pin Lng */
-      pin_lng?: number | null
-    }
-    /** CategoryIn */
-    CategoryIn: {
-      /** Slug */
-      slug: string
-      /** Name */
-      name: string
-      /**
-       * Description
-       * @default
-       */
-      description: string
-      /** Parent Id */
-      parent_id?: number | null
-      /**
-       * Match Radius M
-       * @default 50
-       */
-      match_radius_m: number
-      /**
-       * Recurrence Window Days
-       * @default 180
-       */
-      recurrence_window_days: number
-      /**
-       * Watch Days
-       * @default 30
-       */
-      watch_days: number
-      /**
-       * Base Severity
-       * @default 50
-       */
-      base_severity: number
-      /**
-       * Privacy Sensitive
-       * @default false
-       */
-      privacy_sensitive: boolean
-      /** Hazard Flags */
-      hazard_flags?: components['schemas']['HazardFlag'][]
-      /**
-       * Is Active
-       * @default true
-       */
-      is_active: boolean
-      /**
-       * Sort Order
-       * @default 0
-       */
-      sort_order: number
-    }
-    /** CategoryOut */
-    CategoryOut: {
-      /** Id */
-      id: number
-      /** Slug */
-      slug: string
-      /** Name */
-      name: string
-      /** Description */
-      description: string
-      /** Parent Id */
-      parent_id: number | null
-      /** Match Radius M */
-      match_radius_m: number
-      /** Recurrence Window Days */
-      recurrence_window_days: number
-      /** Watch Days */
-      watch_days: number
-      /** Base Severity */
-      base_severity: number
-      /** Privacy Sensitive */
-      privacy_sensitive: boolean
-      /** Hazard Flags */
-      hazard_flags: components['schemas']['HazardFlag'][]
-      /** Is Active */
-      is_active: boolean
-      /** Sort Order */
-      sort_order: number
-    }
-    /** CategoryUpdateIn */
-    CategoryUpdateIn: {
-      /** Slug */
-      slug: string
-      /** Name */
-      name: string
-      /**
-       * Description
-       * @default
-       */
-      description: string
-      /** Parent Id */
-      parent_id?: number | null
-      /**
-       * Match Radius M
-       * @default 50
-       */
-      match_radius_m: number
-      /**
-       * Recurrence Window Days
-       * @default 180
-       */
-      recurrence_window_days: number
-      /**
-       * Watch Days
-       * @default 30
-       */
-      watch_days: number
-      /**
-       * Base Severity
-       * @default 50
-       */
-      base_severity: number
-      /**
-       * Privacy Sensitive
-       * @default false
-       */
-      privacy_sensitive: boolean
-      /** Hazard Flags */
-      hazard_flags?: components['schemas']['HazardFlag'][]
-      /**
-       * Is Active
-       * @default true
-       */
-      is_active: boolean
-      /**
-       * Sort Order
-       * @default 0
-       */
-      sort_order: number
-      /** Reason */
-      reason: string
-    }
-    /** DecisionIn */
-    DecisionIn: {
-      /**
-       * Outcome
-       * @enum {string}
-       */
-      outcome: 'verified' | 'needs_more_evidence' | 'partially_resolved'
-      /** Reason */
-      reason?: string | null
-    }
-    /** EvidenceOut */
-    EvidenceOut: {
-      /**
-       * Id
-       * Format: uuid
-       */
-      id: string
-      /** Url */
-      url: string
-      /** Width */
-      width: number
-      /** Height */
-      height: number
-      /** Provenance */
-      provenance: {
-        [key: string]: unknown
-      }
-    }
-    /** HTTPValidationError */
-    HTTPValidationError: {
-      /** Detail */
-      detail?: components['schemas']['ValidationError'][]
-    }
-    /** HazardFlag */
-    HazardFlag: {
-      /** Key */
-      key: string
-      /** Label */
-      label: string
-      /** Weight */
-      weight: number
-    }
-    /** HeldNote */
-    HeldNote: {
-      /** Id */
-      id: number
-      /** Issue Id */
-      issue_id: number
-      /** Kind */
-      kind: string
-      /** Text */
-      text: string | null
-      /** Pii Flags */
-      pii_flags: string[]
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string
-    }
-    /** IssueDetail */
-    IssueDetail: {
-      /** Id */
-      id: number
-      /** Ref */
-      ref: string
-      /** Title */
-      title: string
-      /** Category Id */
-      category_id: number
-      /** Category Slug */
-      category_slug: string
-      /** Status */
-      status: string
-      /** Visibility */
-      visibility: string
-      point: components['schemas']['Point']
-      /** Approximate Location */
-      approximate_location: boolean
-      /** Report Count */
-      report_count: number
-      /** Severity */
-      severity: number
-      /** Confidence */
-      confidence: number
-      /** Priority */
-      priority: number
-      /** Recurrence Count */
-      recurrence_count: number
-      /** Synthetic */
-      synthetic: boolean
-      /** Evidence Levels */
-      evidence_levels: string[]
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      updated_at: string
-      /**
-       * Last Observed At
-       * Format: date-time
-       */
-      last_observed_at: string
-      /** Area Name */
-      area_name: string | null
-      /** Hazard Flags */
-      hazard_flags: string[]
-      /** Severity Parts */
-      severity_parts: components['schemas']['ScorePart'][]
-      /** Confidence Parts */
-      confidence_parts: components['schemas']['ScorePart'][]
-      /** Priority Parts */
-      priority_parts: components['schemas']['PriorityPart'][]
-      /** Priority Hints */
-      priority_hints: string[]
-      /** Links */
-      links: components['schemas']['IssueLinkOut'][]
-      /** Watch Until */
-      watch_until: string | null
-      resolution: components['schemas']['ResolutionOut'] | null
-      /** Notes */
-      notes: components['schemas']['NoteOut'][]
-      permissions: components['schemas']['StaffPermissions']
-      /** Reports */
-      reports: components['schemas']['ReportPublic'][]
-      /** Timeline */
-      timeline: components['schemas']['TimelineEvent'][]
-    }
-    /** IssueLinkOut */
-    IssueLinkOut: {
-      /** Type */
-      type: string
-      /** Direction */
-      direction: string
-      /** Issue Id */
-      issue_id: number
-      /** Ref */
-      ref: string
-      /** Title */
-      title: string
-      /** Status */
-      status: string
-      /** Reason */
-      reason: string | null
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string
-    }
-    /** IssuePage */
-    IssuePage: {
-      /** Items */
-      items: components['schemas']['IssueSummary'][]
-      /** Total */
-      total: number
-    }
-    /** IssueSummary */
-    IssueSummary: {
-      /** Id */
-      id: number
-      /** Ref */
-      ref: string
-      /** Title */
-      title: string
-      /** Category Id */
-      category_id: number
-      /** Category Slug */
-      category_slug: string
-      /** Status */
-      status: string
-      /** Visibility */
-      visibility: string
-      point: components['schemas']['Point']
-      /** Approximate Location */
-      approximate_location: boolean
-      /** Report Count */
-      report_count: number
-      /** Severity */
-      severity: number
-      /** Confidence */
-      confidence: number
-      /** Priority */
-      priority: number
-      /** Recurrence Count */
-      recurrence_count: number
-      /** Synthetic */
-      synthetic: boolean
-      /** Evidence Levels */
-      evidence_levels: string[]
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      updated_at: string
-      /**
-       * Last Observed At
-       * Format: date-time
-       */
-      last_observed_at: string
-    }
-    /** LinkIn */
-    LinkIn: {
-      /** To Issue Id */
-      to_issue_id: number
-      /**
-       * Type
-       * @enum {string}
-       */
-      type: 'duplicate' | 'related'
-      /** Reason */
-      reason: string
-    }
-    /** LinkOut */
-    LinkOut: {
-      /** Id */
-      id: number
-      /** From Issue Id */
-      from_issue_id: number
-      /** To Issue Id */
-      to_issue_id: number
-      /** Type */
-      type: string
-    }
-    /** LoginIn */
-    LoginIn: {
-      /**
-       * Email
-       * Format: email
-       */
-      email: string
-      /** Password */
-      password: string
-    }
-    /** MatchReason */
-    MatchReason: {
-      /** Key */
-      key: string
-      /** Metres */
-      metres?: number | null
-      /** Days */
-      days?: number | null
-      /** Words */
-      words?: string[] | null
-    }
-    /**
-     * MeOut
-     * @description The signed-in user's own view. Email is shown only to its owner.
-     */
-    MeOut: {
-      /**
-       * Id
-       * Format: uuid
-       */
-      id: string
-      /** Email */
-      email: string
-      /** Display Name */
-      display_name: string
-      role: components['schemas']['Role']
-    }
-    /** ModerateIn */
-    ModerateIn: {
-      /**
-       * Action
-       * @enum {string}
-       */
-      action: 'approve' | 'hold' | 'reject'
-      /** Reason */
-      reason?: string | null
-      /** Note */
-      note?: string | null
-    }
-    /** MyReportOut */
-    MyReportOut: {
-      /** Id */
-      id: number
-      /** Issue Id */
-      issue_id: number
-      /** Issue Ref */
-      issue_ref: string
-      /** Issue Title */
-      issue_title: string
-      /** Issue Status */
-      issue_status: string
-      /** Observation Type */
-      observation_type: string
-      /** Description */
-      description: string
-      /** Moderation State */
-      moderation_state: string
-      /** Moderation Reason */
-      moderation_reason: string | null
-      /** Appealed */
-      appealed: boolean
-      /** Appeal Outcome */
-      appeal_outcome: string | null
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string
-    }
-    /** NearbyIssue */
-    NearbyIssue: {
-      /** Id */
-      id: number
-      /** Ref */
-      ref: string
-      /** Title */
-      title: string
-      /** Category Id */
-      category_id: number
-      /** Category Slug */
-      category_slug: string
-      /** Status */
-      status: string
-      /** Visibility */
-      visibility: string
-      point: components['schemas']['Point']
-      /** Approximate Location */
-      approximate_location: boolean
-      /** Report Count */
-      report_count: number
-      /** Severity */
-      severity: number
-      /** Confidence */
-      confidence: number
-      /** Priority */
-      priority: number
-      /** Recurrence Count */
-      recurrence_count: number
-      /** Synthetic */
-      synthetic: boolean
-      /** Evidence Levels */
-      evidence_levels: string[]
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      updated_at: string
-      /**
-       * Last Observed At
-       * Format: date-time
-       */
-      last_observed_at: string
-      /** Distance M */
-      distance_m: number
-      /** Same Category */
-      same_category: boolean
-      /** Match Score */
-      match_score: number
-      /** Match Band */
-      match_band: string
-      /** Match Reasons */
-      match_reasons: components['schemas']['MatchReason'][]
-    }
-    /** NoteIn */
-    NoteIn: {
-      /**
-       * Kind
-       * @enum {string}
-       */
-      kind: 'worse_at_night' | 'here_since' | 'access_blocked' | 'safety_risk' | 'smell_or_health' | 'other'
-      /** Text */
-      text?: string | null
-      /** Since */
-      since?: string | null
-    }
-    /** NoteModerateIn */
-    NoteModerateIn: {
-      /**
-       * Action
-       * @enum {string}
-       */
-      action: 'approve' | 'reject'
-    }
-    /** NoteOut */
-    NoteOut: {
-      /** Id */
-      id: number
-      /** Kind */
-      kind: string
-      /** Text */
-      text: string | null
-      /** Since */
-      since: string | null
-      /** Moderation State */
-      moderation_state: string
-      /** Is Mine */
-      is_mine: boolean
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string
-    }
-    /**
-     * ObservationType
-     * @description Upgrade U3: typed observations make community verification structured data.
-     * @enum {string}
-     */
-    ObservationType: 'new' | 'still_present' | 'looks_fixed' | 'got_worse'
-    /** Point */
-    Point: {
-      /** Lat */
-      lat: number
-      /** Lng */
-      lng: number
-    }
-    /** PriorityPart */
-    PriorityPart: {
-      /** Key */
-      key: string
-      /** Value */
-      value: number
-      /** Weight */
-      weight: number
-      /** Points */
-      points: number
-      /** Detail */
-      detail: {
-        [key: string]: unknown
-      }
-    }
-    /** QueueItem */
-    QueueItem: {
-      /** Report Id */
-      report_id: number
-      /** Issue Id */
-      issue_id: number
-      /** Issue Ref */
-      issue_ref: string
-      /** Issue Title */
-      issue_title: string
-      /** Issue Status */
-      issue_status: string
-      /** Priority */
-      priority: number
-      /** Observation Type */
-      observation_type: string
-      /** Description */
-      description: string
-      /** Moderation State */
-      moderation_state: string
-      /** Pii Flags */
-      pii_flags: string[]
-      /** Synthetic */
-      synthetic: boolean
-      /** Appeal Reason */
-      appeal_reason: string | null
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string
-      /** Photos */
-      photos: components['schemas']['EvidenceOut'][]
-    }
-    /** QueueOut */
-    QueueOut: {
-      /** Reports */
-      reports: components['schemas']['QueueItem'][]
-      /** Notes */
-      notes: components['schemas']['HeldNote'][]
-      /** Reject Reasons */
-      reject_reasons: string[]
-      /** Hold Reasons */
-      hold_reasons: string[]
-    }
-    /** RegisterIn */
-    RegisterIn: {
-      /**
-       * Email
-       * Format: email
-       */
-      email: string
-      /** Display Name */
-      display_name: string
-      /** Password */
-      password: string
-    }
-    /** ReportCreateIn */
-    ReportCreateIn: {
-      /** Category Id */
-      category_id: number
-      /** Description */
-      description: string
-      /** Lat */
-      lat: number
-      /** Lng */
-      lng: number
-      /** Hazard Flags */
-      hazard_flags?: string[]
-      /** @default new */
-      observation_type: components['schemas']['ObservationType']
-      /**
-       * Issue Id
-       * @description Link to an existing issue instead of creating one.
-       */
-      issue_id?: number | null
-      /** Evidence Ids */
-      evidence_ids?: string[]
-      /**
-       * Idempotency Key
-       * Format: uuid
-       */
-      idempotency_key: string
-      /**
-       * Match Reason
-       * @description Why the reporter linked to this issue (shown suggestion data).
-       */
-      match_reason?: {
-        [key: string]: unknown
-      } | null
-    }
-    /** ReportCreatedOut */
-    ReportCreatedOut: {
-      /** Report Id */
-      report_id: number
-      /** Issue Id */
-      issue_id: number
-      /** Issue Ref */
-      issue_ref: string
-      /** Created Issue */
-      created_issue: boolean
-      /** Held For Review */
-      held_for_review: boolean
-      /** Pii Flags */
-      pii_flags: string[]
-    }
-    /** ReportPublic */
-    ReportPublic: {
-      /** Id */
-      id: number
-      /** Observation Type */
-      observation_type: string
-      /** Description */
-      description: string | null
-      /** Moderation State */
-      moderation_state: string
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string
-      /** Is Mine */
-      is_mine: boolean
-      /** Synthetic */
-      synthetic: boolean
-      /** Photos */
-      photos: components['schemas']['EvidenceOut'][]
-    }
-    /** ResolutionIn */
-    ResolutionIn: {
-      /**
-       * Note
-       * @description What was done.
-       */
-      note: string
-      /** Evidence Ids */
-      evidence_ids?: string[]
-    }
-    /** ResolutionOut */
-    ResolutionOut: {
-      /** Id */
-      id: number
-      /** Note */
-      note: string
-      /**
-       * Submitted At
-       * Format: date-time
-       */
-      submitted_at: string
-      /**
-       * Challenge Until
-       * Format: date-time
-       */
-      challenge_until: string
-      /** Outcome */
-      outcome: string
-      /** Decided At */
-      decided_at: string | null
-      /** Decision Reason */
-      decision_reason: string | null
-      /** Confirmations */
-      confirmations: number
-      /** Submitted By Me */
-      submitted_by_me: boolean
-      /** Photos */
-      photos: components['schemas']['EvidenceOut'][]
-    }
-    /**
-     * Role
-     * @description Report section 5. Every privileged action is checked on the server.
-     * @enum {string}
-     */
-    Role: 'resident' | 'moderator' | 'partner' | 'resolver' | 'admin'
-    /** RoleUpdateIn */
-    RoleUpdateIn: {
-      role: components['schemas']['Role']
-      /** Reason */
-      reason: string
-    }
-    /** ScorePart */
-    ScorePart: {
-      /** Key */
-      key: string
-      /** Points */
-      points: number
-    }
-    /**
-     * StaffPermissions
-     * @description What the signed-in viewer may do here. The API re-checks every action.
-     */
-    StaffPermissions: {
-      /** Actions */
-      actions: components['schemas']['ActionOut'][]
-      /** Can Submit Resolution */
-      can_submit_resolution: boolean
-      /** Can Decide Resolution */
-      can_decide_resolution: boolean
-      /** Can Edit Title */
-      can_edit_title: boolean
-    }
-    /** SweepOut */
-    SweepOut: {
-      /** Closed */
-      closed: number
-    }
-    /** TimelineEvent */
-    TimelineEvent: {
-      /** Type */
-      type: string
-      /** Actor Role */
-      actor_role: string | null
-      /** From Status */
-      from_status: string | null
-      /** To Status */
-      to_status: string | null
-      /** Reason */
-      reason: string | null
-      /** Data */
-      data: {
-        [key: string]: unknown
-      }
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string
-    }
-    /** TitleIn */
-    TitleIn: {
-      /** Title */
-      title: string
-      /** Reason */
-      reason: string
-    }
-    /** TransitionIn */
-    TransitionIn: {
-      /** Action */
-      action: string
-      /** Reason */
-      reason?: string | null
-    }
-    /** UserRow */
-    UserRow: {
-      /** Id */
-      id: string
-      /** Email */
-      email: string
-      /** Display Name */
-      display_name: string
-      /** Role */
-      role: string
-      /** Status */
-      status: string
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string
-    }
-    /** ValidationError */
-    ValidationError: {
-      /** Location */
-      loc: (string | number)[]
-      /** Message */
-      msg: string
-      /** Error Type */
-      type: string
-      /** Input */
-      input?: unknown
-      /** Context */
-      ctx?: Record<string, never>
-    }
-  }
-  responses: never
-  parameters: never
-  requestBodies: never
-  headers: never
-  pathItems: never
+    schemas: {
+        /** ActionOut */
+        ActionOut: {
+            /** Name */
+            name: string;
+            /** Reason Required */
+            reason_required: boolean;
+        };
+        /** ActivityItem */
+        ActivityItem: {
+            /** Kind */
+            kind: string;
+            /** Issue Id */
+            issue_id: number;
+            /** Ref */
+            ref: string;
+            /** Title */
+            title: string;
+            /** Category Slug */
+            category_slug: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+        };
+        /** AppealDecisionIn */
+        AppealDecisionIn: {
+            /** Overturn */
+            overturn: boolean;
+            /** Note */
+            note: string;
+        };
+        /** AppealIn */
+        AppealIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** AreaIn */
+        AreaIn: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Parent Id */
+            parent_id?: number | null;
+            /** Boundary */
+            boundary: {
+                [key: string]: unknown;
+            };
+        };
+        /** AreaOut */
+        AreaOut: {
+            /** Id */
+            id: number;
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Parent Id */
+            parent_id: number | null;
+            /** Boundary */
+            boundary: {
+                [key: string]: unknown;
+            };
+        };
+        /** AreaSummary */
+        AreaSummary: {
+            /** Id */
+            id: number;
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Parent Id */
+            parent_id: number | null;
+        };
+        /** Body_upload_evidence_api_v1_evidence_post */
+        Body_upload_evidence_api_v1_evidence_post: {
+            /**
+             * File
+             * Format: binary
+             * @description JPEG, PNG or WebP photo
+             */
+            file: string;
+            /** Photo Lat */
+            photo_lat?: number | null;
+            /** Photo Lng */
+            photo_lng?: number | null;
+            /** Photo Taken At */
+            photo_taken_at?: string | null;
+            /** Pin Lat */
+            pin_lat?: number | null;
+            /** Pin Lng */
+            pin_lng?: number | null;
+        };
+        /** CategoryIn */
+        CategoryIn: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Parent Id */
+            parent_id?: number | null;
+            /**
+             * Match Radius M
+             * @default 50
+             */
+            match_radius_m: number;
+            /**
+             * Recurrence Window Days
+             * @default 180
+             */
+            recurrence_window_days: number;
+            /**
+             * Watch Days
+             * @default 30
+             */
+            watch_days: number;
+            /**
+             * Base Severity
+             * @default 50
+             */
+            base_severity: number;
+            /**
+             * Privacy Sensitive
+             * @default false
+             */
+            privacy_sensitive: boolean;
+            /** Hazard Flags */
+            hazard_flags?: components["schemas"]["HazardFlag"][];
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /**
+             * Sort Order
+             * @default 0
+             */
+            sort_order: number;
+        };
+        /** CategoryOut */
+        CategoryOut: {
+            /** Id */
+            id: number;
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Parent Id */
+            parent_id: number | null;
+            /** Match Radius M */
+            match_radius_m: number;
+            /** Recurrence Window Days */
+            recurrence_window_days: number;
+            /** Watch Days */
+            watch_days: number;
+            /** Base Severity */
+            base_severity: number;
+            /** Privacy Sensitive */
+            privacy_sensitive: boolean;
+            /** Hazard Flags */
+            hazard_flags: components["schemas"]["HazardFlag"][];
+            /** Is Active */
+            is_active: boolean;
+            /** Sort Order */
+            sort_order: number;
+        };
+        /** CategoryPulse */
+        CategoryPulse: {
+            /** Slug */
+            slug: string;
+            /** Open */
+            open: number;
+            /** Median Age Days */
+            median_age_days: number | null;
+        };
+        /** CategoryUpdateIn */
+        CategoryUpdateIn: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Parent Id */
+            parent_id?: number | null;
+            /**
+             * Match Radius M
+             * @default 50
+             */
+            match_radius_m: number;
+            /**
+             * Recurrence Window Days
+             * @default 180
+             */
+            recurrence_window_days: number;
+            /**
+             * Watch Days
+             * @default 30
+             */
+            watch_days: number;
+            /**
+             * Base Severity
+             * @default 50
+             */
+            base_severity: number;
+            /**
+             * Privacy Sensitive
+             * @default false
+             */
+            privacy_sensitive: boolean;
+            /** Hazard Flags */
+            hazard_flags?: components["schemas"]["HazardFlag"][];
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /**
+             * Sort Order
+             * @default 0
+             */
+            sort_order: number;
+            /** Reason */
+            reason: string;
+        };
+        /** DecisionIn */
+        DecisionIn: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "verified" | "needs_more_evidence" | "partially_resolved";
+            /** Reason */
+            reason?: string | null;
+        };
+        /**
+         * Durability
+         * @description Of fixes verified at least WATCH_DAYS ago, how many stayed fixed.
+         */
+        Durability: {
+            /** Verified */
+            verified: number;
+            /** Held */
+            held: number;
+            /** Rate */
+            rate: number | null;
+        };
+        /** EvidenceOut */
+        EvidenceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Url */
+            url: string;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /** Provenance */
+            provenance: {
+                [key: string]: unknown;
+            };
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HazardFlag */
+        HazardFlag: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Weight */
+            weight: number;
+        };
+        /** HeldNote */
+        HeldNote: {
+            /** Id */
+            id: number;
+            /** Issue Id */
+            issue_id: number;
+            /** Kind */
+            kind: string;
+            /** Text */
+            text: string | null;
+            /** Pii Flags */
+            pii_flags: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** Hotspot */
+        Hotspot: {
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /** Issues */
+            issues: number;
+            /** Top Category */
+            top_category: string;
+        };
+        /** IssueDetail */
+        IssueDetail: {
+            /** Id */
+            id: number;
+            /** Ref */
+            ref: string;
+            /** Title */
+            title: string;
+            /** Category Id */
+            category_id: number;
+            /** Category Slug */
+            category_slug: string;
+            /** Status */
+            status: string;
+            /** Visibility */
+            visibility: string;
+            point: components["schemas"]["Point"];
+            /** Approximate Location */
+            approximate_location: boolean;
+            /** Report Count */
+            report_count: number;
+            /** Severity */
+            severity: number;
+            /** Confidence */
+            confidence: number;
+            /** Priority */
+            priority: number;
+            /** Recurrence Count */
+            recurrence_count: number;
+            /** Synthetic */
+            synthetic: boolean;
+            /** Evidence Levels */
+            evidence_levels: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Last Observed At
+             * Format: date-time
+             */
+            last_observed_at: string;
+            /** Area Name */
+            area_name: string | null;
+            /** Hazard Flags */
+            hazard_flags: string[];
+            /** Severity Parts */
+            severity_parts: components["schemas"]["ScorePart"][];
+            /** Confidence Parts */
+            confidence_parts: components["schemas"]["ScorePart"][];
+            /** Priority Parts */
+            priority_parts: components["schemas"]["PriorityPart"][];
+            /** Priority Hints */
+            priority_hints: string[];
+            /** Links */
+            links: components["schemas"]["IssueLinkOut"][];
+            /** Watch Until */
+            watch_until: string | null;
+            resolution: components["schemas"]["ResolutionOut"] | null;
+            /** Notes */
+            notes: components["schemas"]["NoteOut"][];
+            permissions: components["schemas"]["StaffPermissions"];
+            /** Reports */
+            reports: components["schemas"]["ReportPublic"][];
+            /** Timeline */
+            timeline: components["schemas"]["TimelineEvent"][];
+        };
+        /** IssueLinkOut */
+        IssueLinkOut: {
+            /** Type */
+            type: string;
+            /** Direction */
+            direction: string;
+            /** Issue Id */
+            issue_id: number;
+            /** Ref */
+            ref: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: string;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** IssuePage */
+        IssuePage: {
+            /** Items */
+            items: components["schemas"]["IssueSummary"][];
+            /** Total */
+            total: number;
+        };
+        /** IssueSummary */
+        IssueSummary: {
+            /** Id */
+            id: number;
+            /** Ref */
+            ref: string;
+            /** Title */
+            title: string;
+            /** Category Id */
+            category_id: number;
+            /** Category Slug */
+            category_slug: string;
+            /** Status */
+            status: string;
+            /** Visibility */
+            visibility: string;
+            point: components["schemas"]["Point"];
+            /** Approximate Location */
+            approximate_location: boolean;
+            /** Report Count */
+            report_count: number;
+            /** Severity */
+            severity: number;
+            /** Confidence */
+            confidence: number;
+            /** Priority */
+            priority: number;
+            /** Recurrence Count */
+            recurrence_count: number;
+            /** Synthetic */
+            synthetic: boolean;
+            /** Evidence Levels */
+            evidence_levels: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Last Observed At
+             * Format: date-time
+             */
+            last_observed_at: string;
+        };
+        /** LinkIn */
+        LinkIn: {
+            /** To Issue Id */
+            to_issue_id: number;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "duplicate" | "related";
+            /** Reason */
+            reason: string;
+        };
+        /** LinkOut */
+        LinkOut: {
+            /** Id */
+            id: number;
+            /** From Issue Id */
+            from_issue_id: number;
+            /** To Issue Id */
+            to_issue_id: number;
+            /** Type */
+            type: string;
+        };
+        /** LoginIn */
+        LoginIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Password */
+            password: string;
+        };
+        /** MatchReason */
+        MatchReason: {
+            /** Key */
+            key: string;
+            /** Metres */
+            metres?: number | null;
+            /** Days */
+            days?: number | null;
+            /** Words */
+            words?: string[] | null;
+        };
+        /**
+         * MeOut
+         * @description The signed-in user's own view. Email is shown only to its owner.
+         */
+        MeOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Email */
+            email: string;
+            /** Display Name */
+            display_name: string;
+            role: components["schemas"]["Role"];
+        };
+        /** ModerateIn */
+        ModerateIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "approve" | "hold" | "reject";
+            /** Reason */
+            reason?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** MyReportOut */
+        MyReportOut: {
+            /** Id */
+            id: number;
+            /** Issue Id */
+            issue_id: number;
+            /** Issue Ref */
+            issue_ref: string;
+            /** Issue Title */
+            issue_title: string;
+            /** Issue Status */
+            issue_status: string;
+            /** Observation Type */
+            observation_type: string;
+            /** Description */
+            description: string;
+            /** Moderation State */
+            moderation_state: string;
+            /** Moderation Reason */
+            moderation_reason: string | null;
+            /** Appealed */
+            appealed: boolean;
+            /** Appeal Outcome */
+            appeal_outcome: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** NearbyIssue */
+        NearbyIssue: {
+            /** Id */
+            id: number;
+            /** Ref */
+            ref: string;
+            /** Title */
+            title: string;
+            /** Category Id */
+            category_id: number;
+            /** Category Slug */
+            category_slug: string;
+            /** Status */
+            status: string;
+            /** Visibility */
+            visibility: string;
+            point: components["schemas"]["Point"];
+            /** Approximate Location */
+            approximate_location: boolean;
+            /** Report Count */
+            report_count: number;
+            /** Severity */
+            severity: number;
+            /** Confidence */
+            confidence: number;
+            /** Priority */
+            priority: number;
+            /** Recurrence Count */
+            recurrence_count: number;
+            /** Synthetic */
+            synthetic: boolean;
+            /** Evidence Levels */
+            evidence_levels: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Last Observed At
+             * Format: date-time
+             */
+            last_observed_at: string;
+            /** Distance M */
+            distance_m: number;
+            /** Same Category */
+            same_category: boolean;
+            /** Match Score */
+            match_score: number;
+            /** Match Band */
+            match_band: string;
+            /** Match Reasons */
+            match_reasons: components["schemas"]["MatchReason"][];
+        };
+        /** NoteIn */
+        NoteIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "worse_at_night" | "here_since" | "access_blocked" | "safety_risk" | "smell_or_health" | "other";
+            /** Text */
+            text?: string | null;
+            /** Since */
+            since?: string | null;
+        };
+        /** NoteModerateIn */
+        NoteModerateIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "approve" | "reject";
+        };
+        /** NoteOut */
+        NoteOut: {
+            /** Id */
+            id: number;
+            /** Kind */
+            kind: string;
+            /** Text */
+            text: string | null;
+            /** Since */
+            since: string | null;
+            /** Moderation State */
+            moderation_state: string;
+            /** Is Mine */
+            is_mine: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * ObservationType
+         * @description Upgrade U3: typed observations make community verification structured data.
+         * @enum {string}
+         */
+        ObservationType: "new" | "still_present" | "looks_fixed" | "got_worse";
+        /** Point */
+        Point: {
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+        };
+        /** PriorityPart */
+        PriorityPart: {
+            /** Key */
+            key: string;
+            /** Value */
+            value: number;
+            /** Weight */
+            weight: number;
+            /** Points */
+            points: number;
+            /** Detail */
+            detail: {
+                [key: string]: unknown;
+            };
+        };
+        /** PulseArea */
+        PulseArea: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+        };
+        /** PulseCounts */
+        PulseCounts: {
+            /** Open */
+            open: number;
+            /** New 30D */
+            new_30d: number;
+            /** Verified 30D */
+            verified_30d: number;
+            /** Recurring Open */
+            recurring_open: number;
+            /** Issues Total */
+            issues_total: number;
+            /** Reports Total */
+            reports_total: number;
+            /** Reports Connected */
+            reports_connected: number;
+        };
+        /** PulseOut */
+        PulseOut: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            area: components["schemas"]["PulseArea"] | null;
+            counts: components["schemas"]["PulseCounts"];
+            /** Median Days To Verified Fix */
+            median_days_to_verified_fix: number | null;
+            durability: components["schemas"]["Durability"];
+            /** Weekly */
+            weekly: components["schemas"]["WeekPoint"][];
+            /** Categories */
+            categories: components["schemas"]["CategoryPulse"][];
+            /** Hotspots */
+            hotspots: components["schemas"]["Hotspot"][];
+            /** Hotspot Min Issues */
+            hotspot_min_issues: number;
+            /** Synthetic Share */
+            synthetic_share: number;
+        };
+        /** QueueItem */
+        QueueItem: {
+            /** Report Id */
+            report_id: number;
+            /** Issue Id */
+            issue_id: number;
+            /** Issue Ref */
+            issue_ref: string;
+            /** Issue Title */
+            issue_title: string;
+            /** Issue Status */
+            issue_status: string;
+            /** Priority */
+            priority: number;
+            /** Observation Type */
+            observation_type: string;
+            /** Description */
+            description: string;
+            /** Moderation State */
+            moderation_state: string;
+            /** Pii Flags */
+            pii_flags: string[];
+            /** Synthetic */
+            synthetic: boolean;
+            /** Appeal Reason */
+            appeal_reason: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Photos */
+            photos: components["schemas"]["EvidenceOut"][];
+        };
+        /** QueueOut */
+        QueueOut: {
+            /** Reports */
+            reports: components["schemas"]["QueueItem"][];
+            /** Notes */
+            notes: components["schemas"]["HeldNote"][];
+            /** Reject Reasons */
+            reject_reasons: string[];
+            /** Hold Reasons */
+            hold_reasons: string[];
+        };
+        /** RegisterIn */
+        RegisterIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Display Name */
+            display_name: string;
+            /** Password */
+            password: string;
+        };
+        /** ReportCreateIn */
+        ReportCreateIn: {
+            /** Category Id */
+            category_id: number;
+            /** Description */
+            description: string;
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /** Hazard Flags */
+            hazard_flags?: string[];
+            /** @default new */
+            observation_type: components["schemas"]["ObservationType"];
+            /**
+             * Issue Id
+             * @description Link to an existing issue instead of creating one.
+             */
+            issue_id?: number | null;
+            /** Evidence Ids */
+            evidence_ids?: string[];
+            /**
+             * Idempotency Key
+             * Format: uuid
+             */
+            idempotency_key: string;
+            /**
+             * Match Reason
+             * @description Why the reporter linked to this issue (shown suggestion data).
+             */
+            match_reason?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** ReportCreatedOut */
+        ReportCreatedOut: {
+            /** Report Id */
+            report_id: number;
+            /** Issue Id */
+            issue_id: number;
+            /** Issue Ref */
+            issue_ref: string;
+            /** Created Issue */
+            created_issue: boolean;
+            /** Held For Review */
+            held_for_review: boolean;
+            /** Pii Flags */
+            pii_flags: string[];
+        };
+        /** ReportPublic */
+        ReportPublic: {
+            /** Id */
+            id: number;
+            /** Observation Type */
+            observation_type: string;
+            /** Description */
+            description: string | null;
+            /** Moderation State */
+            moderation_state: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Is Mine */
+            is_mine: boolean;
+            /** Synthetic */
+            synthetic: boolean;
+            /** Photos */
+            photos: components["schemas"]["EvidenceOut"][];
+        };
+        /** ResolutionIn */
+        ResolutionIn: {
+            /**
+             * Note
+             * @description What was done.
+             */
+            note: string;
+            /** Evidence Ids */
+            evidence_ids?: string[];
+        };
+        /** ResolutionOut */
+        ResolutionOut: {
+            /** Id */
+            id: number;
+            /** Note */
+            note: string;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /**
+             * Challenge Until
+             * Format: date-time
+             */
+            challenge_until: string;
+            /** Outcome */
+            outcome: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decision Reason */
+            decision_reason: string | null;
+            /** Confirmations */
+            confirmations: number;
+            /** Submitted By Me */
+            submitted_by_me: boolean;
+            /** Photos */
+            photos: components["schemas"]["EvidenceOut"][];
+        };
+        /**
+         * Role
+         * @description Report section 5. Every privileged action is checked on the server.
+         * @enum {string}
+         */
+        Role: "resident" | "moderator" | "partner" | "resolver" | "admin";
+        /** RoleUpdateIn */
+        RoleUpdateIn: {
+            role: components["schemas"]["Role"];
+            /** Reason */
+            reason: string;
+        };
+        /** ScorePart */
+        ScorePart: {
+            /** Key */
+            key: string;
+            /** Points */
+            points: number;
+        };
+        /**
+         * StaffPermissions
+         * @description What the signed-in viewer may do here. The API re-checks every action.
+         */
+        StaffPermissions: {
+            /** Actions */
+            actions: components["schemas"]["ActionOut"][];
+            /** Can Submit Resolution */
+            can_submit_resolution: boolean;
+            /** Can Decide Resolution */
+            can_decide_resolution: boolean;
+            /** Can Edit Title */
+            can_edit_title: boolean;
+        };
+        /** SweepOut */
+        SweepOut: {
+            /** Closed */
+            closed: number;
+        };
+        /** TimelineEvent */
+        TimelineEvent: {
+            /** Type */
+            type: string;
+            /** Actor Role */
+            actor_role: string | null;
+            /** From Status */
+            from_status: string | null;
+            /** To Status */
+            to_status: string | null;
+            /** Reason */
+            reason: string | null;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** TitleIn */
+        TitleIn: {
+            /** Title */
+            title: string;
+            /** Reason */
+            reason: string;
+        };
+        /** TransitionIn */
+        TransitionIn: {
+            /** Action */
+            action: string;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** UserRow */
+        UserRow: {
+            /** Id */
+            id: string;
+            /** Email */
+            email: string;
+            /** Display Name */
+            display_name: string;
+            /** Role */
+            role: string;
+            /** Status */
+            status: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
+        /** WeekPoint */
+        WeekPoint: {
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+            /** Reported */
+            reported: number;
+            /** Verified */
+            verified: number;
+        };
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
-export type $defs = Record<string, never>
+export type $defs = Record<string, never>;
 export interface operations {
-  health_api_v1_health_get: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': {
-            [key: string]: string
-          }
-        }
-      }
-    }
-  }
-  register_api_v1_auth_register_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['RegisterIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['MeOut']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  login_api_v1_auth_login_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['LoginIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['MeOut']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  logout_api_v1_auth_logout_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  me_api_v1_me_get: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['MeOut']
-        }
-      }
-    }
-  }
-  update_role_api_v1_admin_users__user_id__role_put: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        user_id: string
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['RoleUpdateIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['MeOut']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  list_categories_api_v1_categories_get: {
-    parameters: {
-      query?: {
-        include_inactive?: boolean
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CategoryOut'][]
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  create_category_api_v1_categories_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CategoryIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CategoryOut']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  update_category_api_v1_categories__category_id__put: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        category_id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CategoryUpdateIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CategoryOut']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  list_areas_api_v1_areas_get: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['AreaSummary'][]
-        }
-      }
-    }
-  }
-  create_area_api_v1_areas_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['AreaIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['AreaSummary']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  get_area_api_v1_areas__slug__get: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        slug: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['AreaOut']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  list_issues_api_v1_issues_get: {
-    parameters: {
-      query?: {
-        bbox?: string | null
-        category?: string[] | null
-        status?: string
-        q?: string | null
-        sort?: string
-        limit?: number
-        offset?: number
-        /** @description Anonymous view, cacheable at the edge */
-        public?: boolean
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['IssuePage']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  nearby_api_v1_issues_nearby_get: {
-    parameters: {
-      query: {
-        lat: number
-        lng: number
-        category_id?: number | null
-        /** @description Draft description, for text matching */
-        q?: string | null
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['NearbyIssue'][]
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  get_issue_api_v1_issues__issue_id__get: {
-    parameters: {
-      query?: {
-        /** @description Anonymous view, cacheable at the edge */
-        public?: boolean
-      }
-      header?: never
-      path: {
-        issue_id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['IssueDetail']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  edit_title_api_v1_issues__issue_id__patch: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        issue_id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['TitleIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['IssueDetail']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  create_report_api_v1_reports_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ReportCreateIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ReportCreatedOut']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  upload_evidence_api_v1_evidence_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'multipart/form-data': components['schemas']['Body_upload_evidence_api_v1_evidence_post']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['EvidenceOut']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  media_api_v1_media__evidence_id__get: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        evidence_id: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  my_reports_api_v1_me_reports_get: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['MyReportOut'][]
-        }
-      }
-    }
-  }
-  link_issues_api_v1_issues__issue_id__links_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        issue_id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['LinkIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['LinkOut']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  transition_api_v1_issues__issue_id__transitions_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        issue_id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['TransitionIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['IssueDetail']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  submit_resolution_api_v1_issues__issue_id__resolutions_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        issue_id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ResolutionIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['IssueDetail']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  decide_api_v1_issues__issue_id__resolutions__resolution_id__decision_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        issue_id: number
-        resolution_id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['DecisionIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['IssueDetail']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  add_note_api_v1_issues__issue_id__notes_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        issue_id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['NoteIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['IssueDetail']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  sweep_api_v1_admin_sweep_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['SweepOut']
-        }
-      }
-    }
-  }
-  get_queue_api_v1_moderation_queue_get: {
-    parameters: {
-      query?: {
-        kind?: string
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['QueueOut']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  moderate_api_v1_moderation_reports__report_id__post: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        report_id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ModerateIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  appeal_api_v1_reports__report_id__appeal_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        report_id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['AppealIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  decide_appeal_api_v1_moderation_reports__report_id__appeal_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        report_id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['AppealDecisionIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  moderate_note_api_v1_moderation_notes__note_id__post: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        note_id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['NoteModerateIn']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  list_users_api_v1_admin_users_get: {
-    parameters: {
-      query?: {
-        q?: string | null
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['UserRow'][]
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
+    health_api_v1_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
+    register_api_v1_auth_register_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    login_api_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logout_api_v1_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_api_v1_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+        };
+    };
+    update_role_api_v1_admin_users__user_id__role_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_categories_api_v1_categories_get: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_category_api_v1_categories_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_category_api_v1_categories__category_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_areas_api_v1_areas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaSummary"][];
+                };
+            };
+        };
+    };
+    create_area_api_v1_areas_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AreaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_area_api_v1_areas__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_issues_api_v1_issues_get: {
+        parameters: {
+            query?: {
+                bbox?: string | null;
+                category?: string[] | null;
+                status?: string;
+                q?: string | null;
+                sort?: string;
+                limit?: number;
+                offset?: number;
+                /** @description Anonymous view, cacheable at the edge */
+                public?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nearby_api_v1_issues_nearby_get: {
+        parameters: {
+            query: {
+                lat: number;
+                lng: number;
+                category_id?: number | null;
+                /** @description Draft description, for text matching */
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NearbyIssue"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_issue_api_v1_issues__issue_id__get: {
+        parameters: {
+            query?: {
+                /** @description Anonymous view, cacheable at the edge */
+                public?: boolean;
+            };
+            header?: never;
+            path: {
+                issue_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_title_api_v1_issues__issue_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TitleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_report_api_v1_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCreatedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_evidence_api_v1_evidence_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_evidence_api_v1_evidence_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    media_api_v1_media__evidence_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_reports_api_v1_me_reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReportOut"][];
+                };
+            };
+        };
+    };
+    link_issues_api_v1_issues__issue_id__links_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transition_api_v1_issues__issue_id__transitions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransitionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_resolution_api_v1_issues__issue_id__resolutions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolutionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_api_v1_issues__issue_id__resolutions__resolution_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: number;
+                resolution_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_note_api_v1_issues__issue_id__notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sweep_api_v1_admin_sweep_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SweepOut"];
+                };
+            };
+        };
+    };
+    get_queue_api_v1_moderation_queue_get: {
+        parameters: {
+            query?: {
+                kind?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    moderate_api_v1_moderation_reports__report_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModerateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    appeal_api_v1_reports__report_id__appeal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppealIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_appeal_api_v1_moderation_reports__report_id__appeal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppealDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    moderate_note_api_v1_moderation_notes__note_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteModerateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_users_api_v1_admin_users_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserRow"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pulse_api_v1_pulse_get: {
+        parameters: {
+            query?: {
+                area?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PulseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_activity_api_v1_activity_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
 }

@@ -16,6 +16,7 @@ from urban_echo.core.csrf import csrf_middleware
 from urban_echo.core.db import get_db
 from urban_echo.geo.router import router as geo_router
 from urban_echo.identity.router import router as identity_router
+from urban_echo.insights.router import router as insights_router
 from urban_echo.issues.router import router as issues_router
 from urban_echo.lifecycle.router import router as lifecycle_router
 from urban_echo.moderation.router import router as moderation_router
@@ -75,6 +76,7 @@ def create_app() -> FastAPI:
     api.include_router(connect_router)
     api.include_router(lifecycle_router)
     api.include_router(moderation_router)
+    api.include_router(insights_router)
     app.include_router(api)
     return app
 

@@ -23,10 +23,12 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sqlalchemy import delete, func, select, update  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
+from scripts import demo_lifecycle  # noqa: E402
 from urban_echo.connect import service as connect  # noqa: E402
 from urban_echo.connect.models import IssueLink  # noqa: E402
 from urban_echo.core.security import hash_password  # noqa: E402
@@ -321,20 +323,7 @@ def _resolve(db: Session, p: Problem, when: datetime) -> None:
     issue = db.get(Issue, p.issue_id)
     if issue is None or issue.status == IssueStatus.CLOSED:
         return
-    old = issue.status.value
-    issue.status = IssueStatus.CLOSED
-    issue.resolved_at = when
-    db.add(
-        IssueEvent(
-            issue_id=issue.id,
-            actor_role="partner",
-            type="status.changed",
-            from_status=old,
-            to_status=IssueStatus.CLOSED.value,
-            reason="Simulated fix for the demo (synthetic data).",
-            created_at=when,
-        )
-    )
+    demo_lifecycle.fix(db, issue, when)
     db.commit()
 
 
@@ -366,7 +355,8 @@ def main() -> None:
         if args.command == "seed-demo" and db.scalar(
             select(Issue.id).where(Issue.synthetic.is_(True)).limit(1)
         ):
-            print("Demo data already present; nothing to do.")
+            n = demo_lifecycle.simulate(db, random.Random(args.seed))  # noqa: S311
+            print(f"Demo data already present; gave {n} issues a simulated history.")
             return
         r = run(db, reports=args.reports, seed=args.seed)
         print(
@@ -379,6 +369,9 @@ def main() -> None:
             print("  wrong strong match:", m)
         if args.command == "evaluate":
             remove_demo(db)
+        else:
+            n = demo_lifecycle.simulate(db, random.Random(args.seed))  # noqa: S311
+            print(f"Gave {n} demo issues a simulated history.")
 
 
 if __name__ == "__main__":
