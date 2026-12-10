@@ -11,6 +11,10 @@ os.environ["UE_DATABASE_URL"] = os.environ.get(
     "UE_TEST_DATABASE_URL", "postgresql+psycopg://urban:urban@localhost:5432/urban_echo_test"
 )
 os.environ.setdefault("UE_AUTH_RATE_LIMIT", "1000")
+os.environ.setdefault("UE_REPORT_RATE_LIMIT", "1000")
+os.environ.setdefault("UE_UPLOAD_RATE_LIMIT", "1000")
+os.environ["UE_STORAGE_BACKEND"] = "local"
+os.environ["UE_MEDIA_DIR"] = os.path.join(os.path.dirname(__file__), ".media")
 
 import pytest
 from alembic.config import Config
@@ -24,7 +28,10 @@ from urban_echo.identity.models import Role, User
 from urban_echo.main import create_app
 
 API_DIR = os.path.dirname(os.path.dirname(__file__))
-TABLES = "audit_events, user_sessions, users, categories, areas, rate_limit_buckets"
+TABLES = (
+    "evidence, reports, issue_events, issues, audit_events, user_sessions, users, "
+    "categories, areas, rate_limit_buckets"
+)
 
 
 @pytest.fixture(scope="session", autouse=True)

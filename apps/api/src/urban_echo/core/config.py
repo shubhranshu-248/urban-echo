@@ -24,6 +24,23 @@ class Settings(BaseSettings):
     auth_rate_limit: int = 10
     auth_rate_window_seconds: int = 60
 
+    # Reports must fall inside this box: min_lng,min_lat,max_lng,max_lat (Nagpur metro).
+    service_bbox: str = "78.90,20.95,79.25,21.30"
+
+    # Evidence storage: "local" writes to media_dir (dev/test); "blob" uses a private
+    # Vercel Blob store (credentials come from the Vercel project automatically).
+    storage_backend: Literal["local", "blob"] = "local"
+    media_dir: str = "./media"
+    max_upload_bytes: int = 8 * 1024 * 1024
+
+    report_rate_limit: int = 20  # reports per user per hour
+    upload_rate_limit: int = 40  # uploads per user per hour
+
+    @property
+    def bbox(self) -> tuple[float, float, float, float]:
+        a, b, c, d = (float(x) for x in self.service_bbox.split(","))
+        return a, b, c, d
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
