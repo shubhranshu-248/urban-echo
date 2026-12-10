@@ -84,7 +84,8 @@
     "moderator": "Moderator",
     "partner": "Partner (simulated)",
     "resolver": "Resolver (simulated)",
-    "admin": "Administrator"
+    "admin": "Administrator",
+    "system": "Automatic"
   },
   "status": {
     "apiOk": "Service online",
@@ -468,5 +469,97 @@
     "statConnected": "duplicates avoided by joining reports",
     "statOpen": "issues open right now",
     "statHeld": "of verified fixes held"
+  },
+  "tour": {
+    "start": "Take the 3-minute tour",
+    "progress": "Step {{n}} of {{total}}",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip tour",
+    "close": "Close",
+    "join": "Create an account",
+    "prompt": "New here? See how Urban Echo works in 3 minutes.",
+    "dismiss": "Not now",
+    "steps": {
+      "welcome": {
+        "title": "A memory for every street",
+        "body": "Most civic apps collect complaints. Urban Echo builds one shared, evidence-backed history per problem, so a city can see what keeps happening and whether fixes last. This tour uses labelled demo data from Nagpur and changes nothing."
+      },
+      "numbers": {
+        "title": "Live numbers, not slides",
+        "body": "These come straight from the database. Duplicates avoided counts reports that joined an existing issue instead of opening a new ticket."
+      },
+      "map": {
+        "title": "One marker per problem",
+        "body": "The map shows issues, not individual complaints. Filters and search run instantly in your browser, and the list beside the map is the accessible equivalent."
+      },
+      "reports": {
+        "title": "Many voices, one issue",
+        "body": "Each resident's observation stays visible on the issue: still there, getting worse, or looks fixed. Nothing is merged away or deleted."
+      },
+      "priority": {
+        "title": "Priority you can argue with",
+        "body": "Every point of priority has a reason: severity, how many residents, nearby schools or hospitals, recurrence and age. Severity and confidence are kept separate."
+      },
+      "history": {
+        "title": "An append-only timeline",
+        "body": "Every change is recorded with who did it, by role, and why. That makes the record trustworthy for residents, ward offices and journalists."
+      },
+      "fix": {
+        "title": "A fix has to hold",
+        "body": "A submitted fix opens a 72-hour window for residents to challenge it. After verification the issue is watched, and it reopens if the problem returns."
+      },
+      "pulse": {
+        "title": "Neighbourhood Pulse",
+        "body": "The same data becomes city intelligence: time to a verified fix, and how many fixes actually held."
+      },
+      "privacy": {
+        "title": "Private by design",
+        "body": "Hotspots are only shown where at least three issues cluster, and no person is ever named. Sensitive categories show an approximate location."
+      },
+      "finish": {
+        "title": "That's Urban Echo",
+        "body": "Observe, connect, understand, verify. Create an account to report something near you, or keep exploring the demo city."
+      }
+    }
+  },
+  "palette": {
+    "title": "Search Urban Echo",
+    "placeholder": "Search issues by title or UE number, pages, categories…",
+    "pages": "Page",
+    "categories": "Category",
+    "issues": "Issue",
+    "showOnMap": "Show on the map",
+    "empty": "Nothing matches.",
+    "keys": "↑ ↓ to move · Enter to open · Esc to close",
+    "button": "Search",
+    "shortcut": "Ctrl K"
+  },
+  "dossier": {
+    "kicker": "Urban Echo issue dossier",
+    "back": "Back to the issue",
+    "print": "Print or save as PDF",
+    "open": "Dossier",
+    "generated": "Generated {{when}}",
+    "synthetic": "Synthetic demo data: this issue was generated to demonstrate Urban Echo.",
+    "status": "Status",
+    "category": "Category",
+    "area": "Area",
+    "location": "Public location",
+    "approximate": "approximate, to protect privacy",
+    "firstReported": "First reported",
+    "lastObserved": "Last observed",
+    "reports": "Observations",
+    "scores": "Scores",
+    "scoresValue": "Priority {{p}} · severity {{s}} · confidence {{c}} (out of 100)",
+    "evidence": "Evidence levels",
+    "whyPriority": "Why this priority",
+    "fix": "Fix and verification",
+    "watchUntil": "Watched for recurrence until {{when}}",
+    "observations_one": "{{count}} observation",
+    "observations_other": "{{count}} observations",
+    "photos_one": "{{count}} photo",
+    "photos_other": "{{count}} photos",
+    "footer": "Urban Echo is a student prototype. Partner and municipal actions shown are simulated. Residents are never named; sensitive locations are approximate."
   }
 }

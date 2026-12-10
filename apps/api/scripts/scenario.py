@@ -356,6 +356,7 @@ def main() -> None:
             select(Issue.id).where(Issue.synthetic.is_(True)).limit(1)
         ):
             n = demo_lifecycle.simulate(db, random.Random(args.seed))  # noqa: S311
+            demo_lifecycle.label_existing(db)
             print(f"Demo data already present; gave {n} issues a simulated history.")
             return
         r = run(db, reports=args.reports, seed=args.seed)

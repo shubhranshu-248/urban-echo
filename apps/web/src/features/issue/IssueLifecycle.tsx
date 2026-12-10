@@ -251,7 +251,11 @@ export function ResolutionCard({ issue }: { issue: IssueDetail }) {
   const windowOpen = new Date(r.challenge_until).getTime() > now
   const askResidents = issue.status === 'resolution_submitted' && !r.submitted_by_me
   return (
-    <section className="rounded-xl border border-teal-600/30 bg-white p-4" aria-labelledby="fix">
+    <section
+      data-tour="resolution"
+      className="rounded-xl border border-teal-600/30 bg-white p-4"
+      aria-labelledby="fix"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="fix" className="font-semibold">
           {t('resolution.title')}

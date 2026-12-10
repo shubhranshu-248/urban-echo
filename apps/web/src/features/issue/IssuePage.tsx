@@ -58,6 +58,9 @@ export function IssuePage() {
         </div>
         <div className="flex flex-col items-end gap-2">
           <StatusBadge status={d.status} />
+          <Link to={`/issues/${d.id}/dossier`} className="text-sm underline">
+            {t('dossier.open')}
+          </Link>
           <Link
             to={`/report?issue=${d.id}`}
             className="rounded-md bg-navy-900 px-4 py-2 text-sm font-medium text-white hover:bg-navy-800"
@@ -85,7 +88,11 @@ export function IssuePage() {
           <NotesSection issue={d} />
           <Timeline issue={d} />
         </div>
-        <aside className="space-y-5 rounded-xl border border-navy-100 bg-white p-5" aria-labelledby="scores">
+        <aside
+          data-tour="scores"
+          className="space-y-5 rounded-xl border border-navy-100 bg-white p-5"
+          aria-labelledby="scores"
+        >
           <h2 id="scores" className="font-semibold">
             {t('issue.scoresTitle')}
           </h2>
@@ -148,7 +155,7 @@ function Links({ issue }: { issue: IssueDetail }) {
 function Reports({ issue }: { issue: IssueDetail }) {
   const { t } = useTranslation()
   return (
-    <section aria-labelledby="reports">
+    <section aria-labelledby="reports" data-tour="reports">
       <h2 id="reports" className="font-semibold">
         {t('issue.reportsTitle')} ({issue.reports.length})
       </h2>
@@ -213,7 +220,7 @@ function PhotoProvenance({ prov }: { prov: Record<string, unknown> }) {
 function Timeline({ issue }: { issue: IssueDetail }) {
   const { t } = useTranslation()
   return (
-    <section aria-labelledby="timeline">
+    <section aria-labelledby="timeline" data-tour="timeline">
       <h2 id="timeline" className="font-semibold">
         {t('issue.timelineTitle')}
       </h2>

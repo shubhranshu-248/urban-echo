@@ -46,7 +46,7 @@ def test_scenario_meets_matching_quality_gate(db):
         assert e.from_status in {s.value for s in t.sources}
         assert e.created_at <= datetime.now(UTC)
         if e.data.get("simulated"):
-            assert e.reason is None or "simulated" in e.reason
+            assert e.reason is not None and "simulated" in e.reason
     pulse = make_client().get("/api/v1/pulse").json()
     assert pulse["durability"]["verified"] > 0 and pulse["synthetic_share"] == 1.0
 

@@ -8,6 +8,7 @@ import { RequireAuth } from './RequireAuth'
 // it shows. Once the browser is idle every chunk is fetched, so later clicks don't wait.
 const pages = {
   issue: () => import('../features/issue/IssuePage').then((m) => ({ Component: m.IssuePage })),
+  dossier: () => import('../features/issue/DossierPage').then((m) => ({ Component: m.DossierPage })),
   login: () => import('../features/auth/LoginPage').then((m) => ({ Component: m.LoginPage })),
   register: () => import('../features/auth/RegisterPage').then((m) => ({ Component: m.RegisterPage })),
   report: () => import('../features/report/ReportPage').then((m) => ({ Component: m.ReportPage })),
@@ -28,6 +29,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <ExplorePage /> },
       { path: 'issues/:id', lazy: pages.issue },
+      { path: 'issues/:id/dossier', lazy: pages.dossier },
       { path: 'login', lazy: pages.login },
       { path: 'register', lazy: pages.register },
       {

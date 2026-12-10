@@ -149,7 +149,7 @@ export function ExplorePage() {
           </label>
         </form>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[3fr_2fr]">
+        <div data-tour="explore" className="mt-6 grid gap-6 lg:grid-cols-[3fr_2fr]">
           <div>
             <Suspense fallback={<div className="h-[60vh] rounded-xl border border-navy-100 bg-navy-50" />}>
               <IssueMap issues={items} onSelect={(id) => void navigate(`/issues/${id}`)} onHover={prefetch} />

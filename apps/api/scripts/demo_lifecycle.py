@@ -13,7 +13,7 @@ import random
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import exists, select
+from sqlalchemy import exists, select, update
 from sqlalchemy.orm import Session
 
 from urban_echo.core.security import hash_password
@@ -64,6 +64,7 @@ REASONS = {
     "reject_resolution": "Residents reported it is still there during the challenge window",
     "reopen": "A resident reported it is back during the watch period",
 }
+DEFAULT_REASON = "Demo step"
 DISPUTE_RATE = 0.12
 REOPEN_RATE = 0.15
 
@@ -89,7 +90,7 @@ def _step(
     t = sm.BY_NAME[action]
     if issue.status not in t.sources:
         raise ValueError(f"{issue.ref}: cannot {action} from {issue.status.value}")
-    reason = REASONS.get(action)
+    reason = REASONS.get(action, DEFAULT_REASON)
     db.add(
         IssueEvent(
             issue_id=issue.id,
@@ -129,6 +130,17 @@ def fix(db: Session, issue: Issue, when: datetime) -> None:
     _step(db, issue, "start_watch", when, by="recurrence")
     _step(db, issue, "close", when, by="recurrence", reason="watch_period_passed")
     issue.resolved_at = when
+
+
+def label_existing(db: Session) -> int:
+    """Older simulated steps had no reason line; give every one a visible label."""
+    result = db.execute(
+        update(IssueEvent)
+        .where(IssueEvent.data["simulated"].astext.is_not(None), IssueEvent.reason.is_(None))
+        .values(reason=DEFAULT_REASON + LABEL)
+    )
+    db.commit()
+    return int(getattr(result, "rowcount", 0) or 0)
 
 
 def simulate(db: Session, rng: random.Random, now: datetime | None = None) -> int:

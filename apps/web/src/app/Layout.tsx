@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useHealth, useLogout, useMe } from '../api/hooks'
+import { CommandPalette } from '../features/command/CommandPalette'
+import { TourPrompt } from '../features/tour/TourPrompt'
+import { TourProvider } from '../features/tour/Tour'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-md px-3 py-2 text-sm font-medium ${
@@ -15,73 +18,88 @@ export function Layout() {
   const isStaff = me.data && me.data.role !== 'resident'
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-2">
-        {t('app.skipToContent')}
-      </a>
-      <header className="bg-navy-800 text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3">
-          <Link to="/" className="flex items-center gap-2">
-            <img src="/favicon.svg" alt="" className="h-8 w-8" />
-            <span>
-              <span className="block font-semibold leading-tight">{t('app.name')}</span>
-              <span className="block text-xs text-navy-100">{t('app.tagline')}</span>
-            </span>
-          </Link>
-          <nav aria-label={t('nav.menu')} className="hidden flex-1 flex-wrap gap-1 sm:flex">
-            <NavLink to="/" end className={linkClass}>
-              {t('nav.explore')}
-            </NavLink>
-            <NavLink to="/report" className={linkClass}>
-              {t('nav.report')}
-            </NavLink>
-            <NavLink to="/insights" className={linkClass}>
-              {t('nav.insights')}
-            </NavLink>
-            {me.data && (
-              <NavLink to="/activity" className={linkClass}>
-                {t('nav.activity')}
+    <TourProvider>
+      <div className="flex min-h-screen flex-col">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-2">
+          {t('app.skipToContent')}
+        </a>
+        <header className="bg-navy-800 text-white print:hidden">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3">
+            <Link to="/" className="flex items-center gap-2">
+              <img src="/favicon.svg" alt="" className="h-8 w-8" />
+              <span>
+                <span className="block font-semibold leading-tight">{t('app.name')}</span>
+                <span className="block text-xs text-navy-100">{t('app.tagline')}</span>
+              </span>
+            </Link>
+            <nav aria-label={t('nav.menu')} className="hidden flex-1 flex-wrap gap-1 sm:flex">
+              <NavLink to="/" end className={linkClass}>
+                {t('nav.explore')}
               </NavLink>
-            )}
-            {isStaff && (
-              <NavLink to="/workspace" className={linkClass}>
-                {t('nav.workspace')}
+              <NavLink to="/report" className={linkClass}>
+                {t('nav.report')}
               </NavLink>
-            )}
-          </nav>
-          <span className="flex-1 sm:hidden" />
-          {me.data ? (
+              <NavLink to="/insights" className={linkClass}>
+                {t('nav.insights')}
+              </NavLink>
+              {me.data && (
+                <NavLink to="/activity" className={linkClass}>
+                  {t('nav.activity')}
+                </NavLink>
+              )}
+              {isStaff && (
+                <NavLink to="/workspace" className={linkClass}>
+                  {t('nav.workspace')}
+                </NavLink>
+              )}
+            </nav>
+            <span className="flex-1 sm:hidden" />
             <button
               type="button"
-              className="rounded-md border border-navy-100/40 px-3 py-1.5 text-sm hover:bg-navy-700"
-              onClick={() => logout.mutate(undefined, { onSuccess: () => void navigate('/') })}
+              onClick={() => window.dispatchEvent(new Event('ue:palette'))}
+              className="flex items-center gap-2 rounded-md border border-navy-100/40 px-2.5 py-1.5 text-sm text-navy-100 hover:bg-navy-700"
             >
-              {t('nav.signOut')}
+              <span aria-hidden="true">⌕</span>
+              <span className="hidden md:inline">{t('palette.button')}</span>
+              <kbd className="hidden rounded bg-navy-700 px-1.5 text-[10px] md:inline">
+                {t('palette.shortcut')}
+              </kbd>
             </button>
-          ) : (
-            <Link
-              to="/login"
-              className="rounded-md bg-teal-600 px-3 py-1.5 text-sm font-medium hover:bg-teal-600/90"
-            >
-              {t('nav.signIn')}
-            </Link>
-          )}
+            {me.data ? (
+              <button
+                type="button"
+                className="rounded-md border border-navy-100/40 px-3 py-1.5 text-sm hover:bg-navy-700"
+                onClick={() => logout.mutate(undefined, { onSuccess: () => void navigate('/') })}
+              >
+                {t('nav.signOut')}
+              </button>
+            ) : (
+              <Link
+                to="/login"
+                className="rounded-md bg-teal-600 px-3 py-1.5 text-sm font-medium hover:bg-teal-600/90"
+              >
+                {t('nav.signIn')}
+              </Link>
+            )}
+          </div>
+        </header>
+        <div
+          role="note"
+          className="border-b border-amber-600/30 bg-amber-50 px-4 py-2 text-center text-xs text-amber-600"
+        >
+          {t('app.prototypeBanner')}
         </div>
-      </header>
-      <div
-        role="note"
-        className="border-b border-amber-600/30 bg-amber-50 px-4 py-2 text-center text-xs text-amber-600"
-      >
-        {t('app.prototypeBanner')}
+        <main id="main" className="flex-1">
+          <Outlet />
+        </main>
+        <footer className="border-t border-navy-100 px-4 pt-4 pb-20 text-center text-xs text-navy-700 sm:pb-4 print:hidden">
+          <ApiStatus />
+        </footer>
+        <TabBar signedIn={Boolean(me.data)} staff={Boolean(isStaff)} />
+        <CommandPalette />
+        <TourPrompt />
       </div>
-      <main id="main" className="flex-1">
-        <Outlet />
-      </main>
-      <footer className="border-t border-navy-100 px-4 pt-4 pb-20 text-center text-xs text-navy-700 sm:pb-4">
-        <ApiStatus />
-      </footer>
-      <TabBar signedIn={Boolean(me.data)} staff={Boolean(isStaff)} />
-    </div>
+    </TourProvider>
   )
 }
 
@@ -96,7 +114,7 @@ function TabBar({ signedIn, staff }: { signedIn: boolean; staff: boolean }) {
   return (
     <nav
       aria-label={t('nav.menu')}
-      className="fixed inset-x-0 bottom-0 z-20 flex border-t border-navy-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 flex border-t print:hidden border-navy-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
     >
       <NavLink to="/" end className={tabClass}>
         <span aria-hidden="true" className="text-lg leading-none">

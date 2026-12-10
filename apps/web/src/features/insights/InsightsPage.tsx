@@ -57,6 +57,7 @@ export function InsightsPage() {
             </Card>
 
             <Card
+              tour="hotspots"
               title={t('pulse.hotspotsTitle')}
               note={t('pulse.hotspotsNote', { min: pulse.data.hotspot_min_issues })}
             >
@@ -96,9 +97,19 @@ function shortDate(iso: string) {
   })
 }
 
-function Card({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+function Card({
+  title,
+  note,
+  tour,
+  children,
+}: {
+  title: string
+  note?: string
+  tour?: string
+  children: React.ReactNode
+}) {
   return (
-    <section className="rounded-xl border border-navy-100 bg-white p-5">
+    <section data-tour={tour} className="rounded-xl border border-navy-100 bg-white p-5">
       <h2 className="font-semibold">{title}</h2>
       {note && <p className="mt-1 text-xs text-navy-700">{note}</p>}
       <div className="mt-4">{children}</div>
@@ -135,7 +146,7 @@ export function Tiles({ p, compact = false }: { p: Pulse; compact?: boolean }) {
     },
   ]
   return (
-    <dl className={`grid grid-cols-2 gap-3 lg:grid-cols-4 ${compact ? '' : 'mt-6'}`}>
+    <dl data-tour="pulse-tiles" className={`grid grid-cols-2 gap-3 lg:grid-cols-4 ${compact ? '' : 'mt-6'}`}>
       {tiles.map((tile) => (
         <div key={tile.label} className="rounded-xl border border-navy-100 bg-white p-4">
           <dt className="text-xs font-medium uppercase tracking-wide text-navy-700">{tile.label}</dt>

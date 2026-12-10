@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { usePulse } from '../../api/hooks'
+import { useTour } from '../tour/context'
 
 /**
  * The first screen tells the story in one glance: the problem, what Urban Echo does
@@ -9,6 +10,7 @@ import { usePulse } from '../../api/hooks'
 export function Hero() {
   const { t } = useTranslation()
   const pulse = usePulse()
+  const tour = useTour()
   const p = pulse.data
   const stats = p
     ? [
@@ -46,9 +48,16 @@ export function Hero() {
             >
               {t('hero.ctaPulse')}
             </Link>
+            <button
+              type="button"
+              onClick={tour.start}
+              className="rounded-md px-4 py-2 font-medium text-teal-50 underline-offset-4 hover:underline"
+            >
+              ▶ {t('tour.start')}
+            </button>
           </div>
         </div>
-        <dl className="grid grid-cols-2 gap-3" aria-busy={pulse.isPending}>
+        <dl data-tour="hero-stats" className="grid grid-cols-2 gap-3" aria-busy={pulse.isPending}>
           {(stats ?? [0, 1, 2, 3].map(() => null)).map((s, i) =>
             s ? (
               <div key={s.label} className="rounded-xl bg-white/10 p-4 backdrop-blur">
