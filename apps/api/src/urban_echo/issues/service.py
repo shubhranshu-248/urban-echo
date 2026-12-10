@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import Select, and_, exists, func, or_, select
+from sqlalchemy import Select, and_, case, exists, func, or_, select
 from sqlalchemy.orm import Session
 
 from urban_echo.connect.models import IssueLink
@@ -151,13 +151,22 @@ def list_issues(
         query = query.where(Category.slug.in_(categories))
     if q:
         query = query.where(Issue.title.ilike(f"%{q.strip()[:80]}%"))
-    total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     order = (
         (Issue.priority.desc(), Issue.updated_at.desc())
         if sort == "priority"
         else (Issue.updated_at.desc(),)
     )
-    rows = db.execute(query.order_by(*order, Issue.id.desc()).limit(limit).offset(offset)).all()
+    # The total rides along as a window column, saving a separate COUNT round trip.
+    rows = db.execute(
+        query.add_columns(func.count().over().label("total_count"))
+        .order_by(*order, Issue.id.desc())
+        .limit(limit)
+        .offset(offset)
+    ).all()
+    if rows:
+        total = int(rows[0].total_count)
+    else:
+        total = db.scalar(select(func.count()).select_from(query.subquery())) or 0 if offset else 0
     return [_summary(r) for r in rows], total
 
 
@@ -190,11 +199,24 @@ def evidence_out(e: Evidence) -> EvidenceOut:
 
 def get_detail(db: Session, user: User | None, issue_id: int) -> IssueDetail | None:
     row = db.execute(
-        _summary_query().where(Issue.id == issue_id).where(visible_issues(user))
+        _summary_query()
+        .add_columns(Area.name.label("area_name"))
+        .outerjoin(Area, Area.id == Issue.area_id)
+        .where(Issue.id == issue_id)
+        .where(visible_issues(user))
     ).first()
     if row is None:
         return None
     issue: Issue = row[0]
+    if (
+        issue.status == IssueStatus.WATCHING
+        and issue.watch_until is not None
+        and issue.watch_until <= datetime.now(UTC)
+    ):
+        from urban_echo.lifecycle import service as lifecycle  # noqa: PLC0415 (import cycle)
+
+        lifecycle.sweep(db)
+        db.refresh(issue)
     staff = is_staff(user)
     reports = list(
         db.scalars(select(Report).where(Report.issue_id == issue.id).order_by(Report.created_at))
@@ -232,19 +254,16 @@ def get_detail(db: Session, user: User | None, issue_id: int) -> IssueDetail | N
         .where(IssueEvent.issue_id == issue.id)
         .order_by(IssueEvent.created_at, IssueEvent.id)
     )
-    area_name = (
-        db.scalar(select(Area.name).where(Area.id == issue.area_id)) if issue.area_id else None
-    )
-    sc = _scores(db, issue)
+    explain = issue.explain or explain_of(_scores(db, issue))
     detail: IssueDetail = _summary(
         row,
         IssueDetail,
-        area_name=area_name,
+        area_name=row.area_name,
         hazard_flags=issue.hazard_flags,
-        severity_parts=[ScorePart(**p.as_dict()) for p in sc.severity_parts],
-        confidence_parts=[ScorePart(**p.as_dict()) for p in sc.confidence_parts],
-        priority_parts=[PriorityPart(**p.as_dict()) for p in sc.priority_parts],
-        priority_hints=sc.hints,
+        severity_parts=[ScorePart(**p) for p in explain["severity"]],
+        confidence_parts=[ScorePart(**p) for p in explain["confidence"]],
+        priority_parts=[PriorityPart(**p) for p in explain["priority"]],
+        priority_hints=explain["hints"],
         links=_links(db, user, issue.id),
         watch_until=issue.watch_until,
         resolution=_resolution(db, user, issue.id),
@@ -350,32 +369,31 @@ def _permissions(user: User | None, issue: Issue) -> StaffPermissions:
 
 
 def _links(db: Session, user: User | None, issue_id: int) -> list[IssueLinkOut]:
-    out = []
-    for direction, mine, other in (
-        ("from", IssueLink.from_issue_id, IssueLink.to_issue_id),
-        ("to", IssueLink.to_issue_id, IssueLink.from_issue_id),
-    ):
-        rows = db.execute(
-            select(IssueLink, Issue)
-            .join(Issue, Issue.id == other)
-            .where(mine == issue_id)
-            .where(visible_issues(user))
-            .order_by(IssueLink.created_at)
-        ).all()
-        out += [
-            IssueLinkOut(
-                type=link.type,
-                direction=direction,
-                issue_id=o.id,
-                ref=o.ref,
-                title=o.title,
-                status=o.status.value,
-                reason=link.reason,
-                created_at=link.created_at,
-            )
-            for link, o in rows
-        ]
-    return out
+    """Both directions in one round trip: join the issue on the far end of each link."""
+    other_id = case(
+        (IssueLink.from_issue_id == issue_id, IssueLink.to_issue_id),
+        else_=IssueLink.from_issue_id,
+    )
+    rows = db.execute(
+        select(IssueLink, Issue)
+        .join(Issue, Issue.id == other_id)
+        .where(or_(IssueLink.from_issue_id == issue_id, IssueLink.to_issue_id == issue_id))
+        .where(visible_issues(user))
+        .order_by(IssueLink.from_issue_id != issue_id, IssueLink.created_at)
+    ).all()
+    return [
+        IssueLinkOut(
+            type=link.type,
+            direction="from" if link.from_issue_id == issue_id else "to",
+            issue_id=o.id,
+            ref=o.ref,
+            title=o.title,
+            status=o.status.value,
+            reason=link.reason,
+            created_at=link.created_at,
+        )
+        for link, o in rows
+    ]
 
 
 @dataclass
@@ -389,6 +407,19 @@ class Scores:
     confidence_parts: list[scoring.Part]
     priority_parts: list[prio.Component]
     hints: list[str]
+
+
+def explain_of(sc: Scores) -> dict[str, Any]:
+    return {
+        "severity": [p.as_dict() for p in sc.severity_parts],
+        "confidence": [p.as_dict() for p in sc.confidence_parts],
+        "priority": [p.as_dict() for p in sc.priority_parts],
+        "hints": sc.hints,
+    }
+
+
+def explanation(db: Session, issue: Issue) -> dict[str, Any]:
+    return explain_of(_scores(db, issue))
 
 
 def point_of(issue: Issue) -> Any:
@@ -502,4 +533,5 @@ def refresh(db: Session, issue: Issue) -> None:
             )
         )
     issue.priority = sc.priority
+    issue.explain = explain_of(sc)
     issue.updated_at = func.now()

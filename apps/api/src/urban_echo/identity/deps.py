@@ -18,6 +18,13 @@ def optional_user(request: Request, db: Session = Depends(get_db)) -> User | Non
     return service.user_for_token(db, token)
 
 
+def viewer(request: Request, db: Session = Depends(get_db)) -> User | None:
+    """The signed-in user, or None for `?public=1` reads (which the CDN may cache)."""
+    if request.query_params.get("public") == "1":
+        return None
+    return optional_user(request, db)
+
+
 def current_user(user: User | None = Depends(optional_user)) -> User:
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Please sign in.")

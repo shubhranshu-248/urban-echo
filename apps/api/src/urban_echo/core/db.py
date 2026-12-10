@@ -7,6 +7,7 @@ from functools import lru_cache
 from sqlalchemy import DateTime, Engine, MetaData, create_engine, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
+from urban_echo.core import perf
 from urban_echo.core.config import get_settings
 
 # Predictable constraint names make Alembic migrations reviewable.
@@ -32,7 +33,12 @@ class TimestampMixin:
 @lru_cache
 def get_engine() -> Engine:
     # pool_pre_ping survives serverless databases that drop idle connections.
-    return create_engine(get_settings().sqlalchemy_url, pool_pre_ping=True, pool_size=5)
+    # pool_recycle stays under Neon's idle timeout; one warm instance reuses connections.
+    engine = create_engine(
+        get_settings().sqlalchemy_url, pool_pre_ping=True, pool_size=5, pool_recycle=240
+    )
+    perf.instrument(engine)
+    return engine
 
 
 @lru_cache

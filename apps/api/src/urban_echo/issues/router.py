@@ -1,10 +1,11 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
+from urban_echo.core import perf
 from urban_echo.core.db import get_db
-from urban_echo.identity.deps import optional_user
+from urban_echo.identity.deps import optional_user, viewer
 from urban_echo.identity.models import User
 from urban_echo.issues import service
 from urban_echo.issues.schemas import IssueDetail, IssuePage, NearbyIssue
@@ -36,10 +37,16 @@ def list_issues(
     sort: Annotated[str, Query(pattern="^(priority|recent)$")] = "priority",
     limit: Annotated[int, Query(ge=1, le=500)] = 200,
     offset: Annotated[int, Query(ge=0)] = 0,
+    public: Annotated[bool, Query(description="Anonymous view, cacheable at the edge")] = False,
+    *,
+    request: Request,
+    response: Response,
     db: Session = Depends(get_db),
-    user: User | None = Depends(optional_user),
+    user: User | None = Depends(viewer),
 ) -> IssuePage:
     lifecycle.maybe_sweep(db)
+    if perf.wants_public(request):
+        perf.cache_public(response)
     items, total = service.list_issues(
         db,
         user,
@@ -71,9 +78,15 @@ def nearby(
 
 @router.get("/{issue_id}", response_model=IssueDetail)
 def get_issue(
-    issue_id: int, db: Session = Depends(get_db), user: User | None = Depends(optional_user)
+    issue_id: int,
+    request: Request,
+    response: Response,
+    public: Annotated[bool, Query(description="Anonymous view, cacheable at the edge")] = False,
+    db: Session = Depends(get_db),
+    user: User | None = Depends(viewer),
 ) -> IssueDetail:
-    lifecycle.maybe_sweep(db)
+    if perf.wants_public(request):
+        perf.cache_public(response)
     detail = service.get_detail(db, user, issue_id)
     if detail is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Issue not found.")

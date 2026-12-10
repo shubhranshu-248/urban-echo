@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from urban_echo.core import audit
+from urban_echo.core import audit, perf
 from urban_echo.core.db import get_db
 from urban_echo.identity.deps import require_roles
 from urban_echo.identity.models import Role, User
@@ -14,8 +14,9 @@ router = APIRouter(prefix="/categories", tags=["taxonomy"])
 
 @router.get("", response_model=list[CategoryOut])
 def list_categories(
-    include_inactive: bool = False, db: Session = Depends(get_db)
+    response: Response, include_inactive: bool = False, db: Session = Depends(get_db)
 ) -> list[Category]:
+    perf.cache_public(response, perf.SHARED)
     q = select(Category).order_by(Category.sort_order, Category.name)
     if not include_inactive:
         q = q.where(Category.is_active.is_(True))

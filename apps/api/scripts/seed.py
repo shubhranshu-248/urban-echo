@@ -20,6 +20,8 @@ from urban_echo.core.db import get_sessionmaker  # noqa: E402
 from urban_echo.core.security import hash_password  # noqa: E402
 from urban_echo.geo.models import Area, Place  # noqa: E402
 from urban_echo.identity.models import Role, User  # noqa: E402
+from urban_echo.issues import service as issues_service  # noqa: E402
+from urban_echo.issues.models import Issue  # noqa: E402
 from urban_echo.taxonomy.models import Category  # noqa: E402
 
 # Radii and windows are starting assumptions (report 9.2: "tunable, not scientific truth").
@@ -168,6 +170,16 @@ def seed_places(db: Any) -> None:
             )
 
 
+def backfill_explanations(db: Any) -> None:
+    """Cache score explanations for issues created before the cache existed."""
+    todo = list(db.scalars(select(Issue).where(Issue.explain.is_(None))))
+    for issue in todo:
+        issue.explain = issues_service.explanation(db, issue)
+    db.commit()
+    if todo:
+        print(f"Cached score explanations for {len(todo)} issues")
+
+
 def main() -> None:
     with get_sessionmaker()() as db:
         for order, data in enumerate(CATEGORIES):
@@ -209,6 +221,7 @@ def main() -> None:
                     )
                 )
         db.commit()
+        backfill_explanations(db)
     print(
         f"Seeded {len(CATEGORIES)} categories, the Nagpur demo area, {len(DEMO_PLACES)} places"
         + (" and an admin" if email else "")

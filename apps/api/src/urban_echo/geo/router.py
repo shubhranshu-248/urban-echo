@@ -1,11 +1,11 @@
 import json
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import DataError, InternalError
 from sqlalchemy.orm import Session
 
-from urban_echo.core import audit
+from urban_echo.core import audit, perf
 from urban_echo.core.db import get_db
 from urban_echo.geo.models import Area
 from urban_echo.geo.schemas import AreaIn, AreaOut, AreaSummary
@@ -16,13 +16,15 @@ router = APIRouter(prefix="/areas", tags=["geo"])
 
 
 @router.get("", response_model=list[AreaSummary])
-def list_areas(db: Session = Depends(get_db)) -> list[AreaSummary]:
+def list_areas(response: Response, db: Session = Depends(get_db)) -> list[AreaSummary]:
+    perf.cache_public(response, perf.SHARED)
     rows = db.execute(select(Area.id, Area.slug, Area.name, Area.parent_id).order_by(Area.name))
     return [AreaSummary(id=r.id, slug=r.slug, name=r.name, parent_id=r.parent_id) for r in rows]
 
 
 @router.get("/{slug}", response_model=AreaOut)
-def get_area(slug: str, db: Session = Depends(get_db)) -> AreaOut:
+def get_area(slug: str, response: Response, db: Session = Depends(get_db)) -> AreaOut:
+    perf.cache_public(response, perf.SHARED)
     row = db.execute(
         select(
             Area.id, Area.slug, Area.name, Area.parent_id, func.ST_AsGeoJSON(Area.boundary, 6)

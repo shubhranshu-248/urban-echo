@@ -1,5 +1,8 @@
 """Urban Echo API entry point."""
 
+import os
+import time
+
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -7,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from urban_echo import __version__
 from urban_echo.connect.router import router as connect_router
+from urban_echo.core import perf
 from urban_echo.core.config import get_settings
 from urban_echo.core.csrf import csrf_middleware
 from urban_echo.core.db import get_db
@@ -31,6 +35,7 @@ def create_app() -> FastAPI:
         redoc_url=None,
     )
     app.middleware("http")(csrf_middleware)
+    app.middleware("http")(perf.timing_middleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
@@ -43,8 +48,18 @@ def create_app() -> FastAPI:
 
     @api.get("/health", tags=["system"])
     def health(db: Session = Depends(get_db)) -> dict[str, str]:
+        start = time.perf_counter()
         db.execute(text("SELECT 1"))
-        return {"status": "ok", "version": __version__, "env": settings.env}
+        return {
+            "status": "ok",
+            "version": __version__,
+            "env": settings.env,
+            # Where the function runs and where the database lives (no secrets): the
+            # two should be the same region, or every query pays a long round trip.
+            "region": os.environ.get("VERCEL_REGION", "local"),
+            "db_region": settings.db_region,
+            "db_ping_ms": f"{(time.perf_counter() - start) * 1000:.1f}",
+        }
 
     api.include_router(identity_router)
     api.include_router(taxonomy_router)

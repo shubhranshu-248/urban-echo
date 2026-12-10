@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -44,6 +45,16 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def db_region(self) -> str:
+        """The hosting region named in the database host, e.g. Neon's "ap-southeast-1"."""
+        host = urlsplit(self.sqlalchemy_url).hostname or ""
+        parts = host.split(".")
+        for i, part in enumerate(parts):
+            if part in ("aws", "azure") and i > 0:
+                return f"{part}:{parts[i - 1]}"
+        return "local" if host in ("localhost", "127.0.0.1", "db") else "unknown"
 
     @property
     def sqlalchemy_url(self) -> str:

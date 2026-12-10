@@ -118,6 +118,9 @@ class Issue(TimestampMixin, Base):
     synthetic: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default=sa_false()
     )
+    # Cached score explanation (severity/confidence/priority parts and hints), written by
+    # issues.service.refresh so reads never recompute it. Null means "not cached yet".
+    explain: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
 
     @property
     def ref(self) -> str:
