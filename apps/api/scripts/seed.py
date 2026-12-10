@@ -8,15 +8,19 @@ Optional env vars create a first admin account:
 
 import json
 import os
+import sys
+from pathlib import Path
 from typing import Any
 
-from sqlalchemy import func, select
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from urban_echo.core.db import get_sessionmaker
-from urban_echo.core.security import hash_password
-from urban_echo.geo.models import Area
-from urban_echo.identity.models import Role, User
-from urban_echo.taxonomy.models import Category
+from sqlalchemy import func, select  # noqa: E402
+
+from urban_echo.core.db import get_sessionmaker  # noqa: E402
+from urban_echo.core.security import hash_password  # noqa: E402
+from urban_echo.geo.models import Area  # noqa: E402
+from urban_echo.identity.models import Role, User  # noqa: E402
+from urban_echo.taxonomy.models import Category  # noqa: E402
 
 # Radii and windows are starting assumptions (report 9.2: "tunable, not scientific truth").
 CATEGORIES: list[dict[str, Any]] = [

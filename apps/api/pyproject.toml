@@ -2,7 +2,6 @@
 name = "urban-echo-api"
 version = "0.1.0"
 description = "Urban Echo backend: a neighbourhood intelligence platform API"
-readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
@@ -51,3 +50,6 @@ testpaths = ["tests"]
 
 [tool.uv.build-backend]
 module-name = "urban_echo"
+
+[tool.vercel.scripts]
+build = "python scripts/vercel_build.py"
