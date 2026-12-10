@@ -18,7 +18,7 @@ from sqlalchemy import func, select  # noqa: E402
 
 from urban_echo.core.db import get_sessionmaker  # noqa: E402
 from urban_echo.core.security import hash_password  # noqa: E402
-from urban_echo.geo.models import Area  # noqa: E402
+from urban_echo.geo.models import Area, Place  # noqa: E402
 from urban_echo.identity.models import Role, User  # noqa: E402
 from urban_echo.taxonomy.models import Category  # noqa: E402
 
@@ -145,6 +145,28 @@ DEMO_AREA = {
     },
 }
 
+# Invented public places inside Echo Nagar, used for the priority "context" component.
+DEMO_PLACES: list[tuple[str, str, float, float]] = [
+    ("school", "Echo Nagar Primary School (demo)", 21.1466, 79.0874),
+    ("school", "Lakeview High School (demo)", 21.1512, 79.0951),
+    ("hospital", "Echo Nagar Community Hospital (demo)", 21.1418, 79.0932),
+    ("bus_stop", "Echo Nagar Square bus stop (demo)", 21.1455, 79.0890),
+    ("bus_stop", "Lake Road bus stop (demo)", 21.1505, 79.0935),
+    ("bus_stop", "Hospital Gate bus stop (demo)", 21.1425, 79.0925),
+    ("market", "Echo Nagar Weekly Market (demo)", 21.1440, 79.0850),
+    ("park", "Echo Nagar Children's Park (demo)", 21.1490, 79.0820),
+]
+
+
+def seed_places(db: Any) -> None:
+    for kind, name, lat, lng in DEMO_PLACES:
+        if db.scalar(select(Place.id).where(Place.name == name)) is None:
+            db.add(
+                Place(
+                    kind=kind, name=name, point=func.ST_SetSRID(func.ST_MakePoint(lng, lat), 4326)
+                )
+            )
+
 
 def main() -> None:
     with get_sessionmaker()() as db:
@@ -168,6 +190,7 @@ def main() -> None:
                     ),
                 )
             )
+        seed_places(db)
         email = os.environ.get("UE_SEED_ADMIN_EMAIL")
         password = os.environ.get("UE_SEED_ADMIN_PASSWORD")
         if email and password:
@@ -186,7 +209,7 @@ def main() -> None:
                 admin.role = Role.ADMIN
         db.commit()
     print(
-        f"Seeded {len(CATEGORIES)} categories, the Nagpur demo area"
+        f"Seeded {len(CATEGORIES)} categories, the Nagpur demo area, {len(DEMO_PLACES)} places"
         + (" and an admin" if email else "")
     )
 

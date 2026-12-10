@@ -5,7 +5,17 @@ import uuid
 from typing import Any
 
 from geoalchemy2 import Geometry
-from sqlalchemy import Enum, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import (
+    Boolean,
+    Enum,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    false,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -66,6 +76,10 @@ class Report(TimestampMixin, Base):
     idempotency_key: Mapped[uuid.UUID] = mapped_column(nullable=False)
     # Matching explanation recorded when the reporter chose an existing issue (M3 expands this).
     link_reason: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    # Written by the scenario generator for the demo; labelled in the UI.
+    synthetic: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
 
 
 class EvidenceType(enum.StrEnum):

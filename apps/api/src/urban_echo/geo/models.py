@@ -18,3 +18,20 @@ class Area(TimestampMixin, Base):
     boundary: Mapped[object] = mapped_column(
         Geometry("MULTIPOLYGON", srid=4326, spatial_index=False), nullable=False
     )
+
+
+PLACE_KINDS = ("school", "hospital", "bus_stop", "market", "park")
+
+
+class Place(TimestampMixin, Base):
+    """Public places that raise the stakes of nearby issues (priority context, U7)."""
+
+    __tablename__ = "places"
+    __table_args__ = (Index("ix_places_point", "point", postgresql_using="gist"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    point: Mapped[object] = mapped_column(
+        Geometry("POINT", srid=4326, spatial_index=False), nullable=False
+    )

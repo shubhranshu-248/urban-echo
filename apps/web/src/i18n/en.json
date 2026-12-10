@@ -44,7 +44,10 @@
     "updated": "Updated {{when}}",
     "reports_one": "{{count}} report",
     "reports_other": "{{count}} reports",
-    "approx": "Approximate location"
+    "approx": "Approximate location",
+    "sort": "Sort by",
+    "sortPriority": "Priority",
+    "sortRecent": "Recently updated"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -155,8 +158,12 @@
       "issue_created": "Issue created from a report",
       "report_added": "Report added",
       "report_held": "A report was held for review",
-      "status_changed": "Status changed: {{from}} → {{to}}"
-    }
+      "status_changed": "Status changed: {{from}} → {{to}}",
+      "link_recurrence": "Linked as a recurrence ({{ref}})",
+      "link_duplicate": "Linked as a duplicate ({{ref}})",
+      "link_related": "Linked as related ({{ref}})"
+    },
+    "synthetic": "Synthetic demo report"
   },
   "report": {
     "title": "Report what you see",
@@ -207,6 +214,70 @@
     "doneHeld": "It is held for review because it may contain personal details. It will be public once checked.",
     "doneUnreviewed": "It is public now, labelled Unreviewed until a moderator checks it.",
     "viewIssue": "View the issue",
-    "another": "Report something else"
+    "another": "Report something else",
+    "nudgeTitle": "This sounds like an existing issue",
+    "nudgeAdd": "Add my report to it",
+    "nudgeDismiss": "No, it's a different problem",
+    "categoryChanged": "Category changed to match the issue you chose."
+  },
+  "match": {
+    "band": {
+      "strong": "Strong match",
+      "possible": "Possible match",
+      "weak": "Weak match"
+    },
+    "reason": {
+      "distance": "{{distance}} away",
+      "same_category": "Same category",
+      "related_category": "Related category",
+      "shared_words": "Mentions “{{words}}”",
+      "last_seen_today": "Seen today",
+      "last_seen_one": "Seen {{count}} day ago",
+      "last_seen_other": "Seen {{count}} days ago"
+    },
+    "score": "Match score {{score}} of 100"
+  },
+  "priority": {
+    "title": "Priority",
+    "hint": "What to look at first. Kept separate from severity and evidence confidence.",
+    "value": "Priority {{value}}",
+    "weight": "× {{weight}}%",
+    "part": {
+      "severity": "Severity",
+      "support": "Neighbours reporting",
+      "context": "Near public places",
+      "recurrence": "Came back after a fix",
+      "confidence": "Evidence confidence",
+      "age": "Time open"
+    },
+    "detail": {
+      "support": "{{reporters}} reporting, {{active}} active in this area",
+      "recurrence_one": "Came back {{count}} time",
+      "recurrence_other": "Came back {{count}} times",
+      "age_one": "Open {{count}} day",
+      "age_other": "Open {{count}} days",
+      "place": "{{name}}, {{distance}}",
+      "noPlaces": "No school, hospital or bus stop within 150 m"
+    },
+    "hintsTitle": "What would raise this",
+    "hints": {
+      "add_photo": "A photo of the problem",
+      "add_located_photo": "A photo taken at the spot (with location)",
+      "neighbours_confirm": "More neighbours confirming it is still there",
+      "mark_hazards": "Marking hazards you can see"
+    }
+  },
+  "links": {
+    "title": "Linked issues",
+    "duplicate_from": "Duplicate of",
+    "duplicate_to": "Has a duplicate",
+    "related_from": "Related to",
+    "related_to": "Related to",
+    "recurrence_from": "Came back after",
+    "recurrence_to": "Came back as"
+  },
+  "chips": {
+    "synthetic": "Synthetic demo data",
+    "recurrence": "Came back ×{{count}}"
   }
 }

@@ -517,6 +517,17 @@
       }
      },
      {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(priority|recent)$",
+       "default": "priority",
+       "title": "Sort"
+      }
+     },
+     {
       "name": "limit",
       "in": "query",
       "required": false,
@@ -570,6 +581,7 @@
      "issues"
     ],
     "summary": "Nearby",
+    "description": "Candidate issues for a pin, scored and explained (matching engine v1).",
     "operationId": "nearby_api_v1_issues_nearby_get",
     "parameters": [
      {
@@ -609,6 +621,25 @@
        ],
        "title": "Category Id"
       }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 1000
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Draft description, for text matching",
+       "title": "Q"
+      },
+      "description": "Draft description, for text matching"
      }
     ],
     "responses": {
@@ -817,6 +848,59 @@
          },
          "type": "array",
          "title": "Response My Reports Api V1 Me Reports Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/issues/{issue_id}/links": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Link Issues",
+    "description": "Moderators link issues without merging anything (report 28.2).\n\nRecurrence links are created by the system when a fixed problem comes back.",
+    "operationId": "link_issues_api_v1_issues__issue_id__links_post",
+    "parameters": [
+     {
+      "name": "issue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Issue Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LinkIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LinkOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
         }
        }
       }
@@ -1415,6 +1499,18 @@
       "type": "integer",
       "title": "Confidence"
      },
+     "priority": {
+      "type": "integer",
+      "title": "Priority"
+     },
+     "recurrence_count": {
+      "type": "integer",
+      "title": "Recurrence Count"
+     },
+     "synthetic": {
+      "type": "boolean",
+      "title": "Synthetic"
+     },
      "evidence_levels": {
       "items": {
        "type": "string"
@@ -1469,6 +1565,27 @@
       "type": "array",
       "title": "Confidence Parts"
      },
+     "priority_parts": {
+      "items": {
+       "$ref": "#/components/schemas/PriorityPart"
+      },
+      "type": "array",
+      "title": "Priority Parts"
+     },
+     "priority_hints": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Priority Hints"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/components/schemas/IssueLinkOut"
+      },
+      "type": "array",
+      "title": "Links"
+     },
      "reports": {
       "items": {
        "$ref": "#/components/schemas/ReportPublic"
@@ -1498,6 +1615,9 @@
      "report_count",
      "severity",
      "confidence",
+     "priority",
+     "recurrence_count",
+     "synthetic",
      "evidence_levels",
      "created_at",
      "updated_at",
@@ -1506,10 +1626,69 @@
      "hazard_flags",
      "severity_parts",
      "confidence_parts",
+     "priority_parts",
+     "priority_hints",
+     "links",
      "reports",
      "timeline"
     ],
     "title": "IssueDetail"
+   },
+   "IssueLinkOut": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "direction": {
+      "type": "string",
+      "title": "Direction"
+     },
+     "issue_id": {
+      "type": "integer",
+      "title": "Issue Id"
+     },
+     "ref": {
+      "type": "string",
+      "title": "Ref"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "type",
+     "direction",
+     "issue_id",
+     "ref",
+     "title",
+     "status",
+     "reason",
+     "created_at"
+    ],
+    "title": "IssueLinkOut"
    },
    "IssuePage": {
     "properties": {
@@ -1581,6 +1760,18 @@
       "type": "integer",
       "title": "Confidence"
      },
+     "priority": {
+      "type": "integer",
+      "title": "Priority"
+     },
+     "recurrence_count": {
+      "type": "integer",
+      "title": "Recurrence Count"
+     },
+     "synthetic": {
+      "type": "boolean",
+      "title": "Synthetic"
+     },
      "evidence_levels": {
       "items": {
        "type": "string"
@@ -1618,12 +1809,72 @@
      "report_count",
      "severity",
      "confidence",
+     "priority",
+     "recurrence_count",
+     "synthetic",
      "evidence_levels",
      "created_at",
      "updated_at",
      "last_observed_at"
     ],
     "title": "IssueSummary"
+   },
+   "LinkIn": {
+    "properties": {
+     "to_issue_id": {
+      "type": "integer",
+      "title": "To Issue Id"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "duplicate",
+       "related"
+      ],
+      "title": "Type"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 3,
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "to_issue_id",
+     "type",
+     "reason"
+    ],
+    "title": "LinkIn"
+   },
+   "LinkOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "from_issue_id": {
+      "type": "integer",
+      "title": "From Issue Id"
+     },
+     "to_issue_id": {
+      "type": "integer",
+      "title": "To Issue Id"
+     },
+     "type": {
+      "type": "string",
+      "title": "Type"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "from_issue_id",
+     "to_issue_id",
+     "type"
+    ],
+    "title": "LinkOut"
    },
    "LoginIn": {
     "properties": {
@@ -1645,6 +1896,55 @@
      "password"
     ],
     "title": "LoginIn"
+   },
+   "MatchReason": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "metres": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metres"
+     },
+     "days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Days"
+     },
+     "words": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Words"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key"
+    ],
+    "title": "MatchReason"
    },
    "MeOut": {
     "properties": {
@@ -1778,6 +2078,18 @@
       "type": "integer",
       "title": "Confidence"
      },
+     "priority": {
+      "type": "integer",
+      "title": "Priority"
+     },
+     "recurrence_count": {
+      "type": "integer",
+      "title": "Recurrence Count"
+     },
+     "synthetic": {
+      "type": "boolean",
+      "title": "Synthetic"
+     },
      "evidence_levels": {
       "items": {
        "type": "string"
@@ -1807,6 +2119,21 @@
      "same_category": {
       "type": "boolean",
       "title": "Same Category"
+     },
+     "match_score": {
+      "type": "integer",
+      "title": "Match Score"
+     },
+     "match_band": {
+      "type": "string",
+      "title": "Match Band"
+     },
+     "match_reasons": {
+      "items": {
+       "$ref": "#/components/schemas/MatchReason"
+      },
+      "type": "array",
+      "title": "Match Reasons"
      }
     },
     "type": "object",
@@ -1823,12 +2150,18 @@
      "report_count",
      "severity",
      "confidence",
+     "priority",
+     "recurrence_count",
+     "synthetic",
      "evidence_levels",
      "created_at",
      "updated_at",
      "last_observed_at",
      "distance_m",
-     "same_category"
+     "same_category",
+     "match_score",
+     "match_band",
+     "match_reasons"
     ],
     "title": "NearbyIssue"
    },
@@ -1860,6 +2193,40 @@
      "lng"
     ],
     "title": "Point"
+   },
+   "PriorityPart": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "value": {
+      "type": "integer",
+      "title": "Value"
+     },
+     "weight": {
+      "type": "number",
+      "title": "Weight"
+     },
+     "points": {
+      "type": "number",
+      "title": "Points"
+     },
+     "detail": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "value",
+     "weight",
+     "points",
+     "detail"
+    ],
+    "title": "PriorityPart"
    },
    "RegisterIn": {
     "properties": {
@@ -2050,6 +2417,10 @@
       "type": "boolean",
       "title": "Is Mine"
      },
+     "synthetic": {
+      "type": "boolean",
+      "title": "Synthetic"
+     },
      "photos": {
       "items": {
        "$ref": "#/components/schemas/EvidenceOut"
@@ -2066,6 +2437,7 @@
      "moderation_state",
      "created_at",
      "is_mine",
+     "synthetic",
      "photos"
     ],
     "title": "ReportPublic"

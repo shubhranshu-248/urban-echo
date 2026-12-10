@@ -2,8 +2,9 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../../api/client'
 import { useCategories, useIssue, type IssueDetail } from '../../api/hooks'
+import { PriorityBreakdown } from '../../components/PriorityBreakdown'
 import { ScoreBar } from '../../components/ScoreBar'
-import { EvidenceLevels, StatusBadge } from '../../components/StatusBadge'
+import { EvidenceLevels, IssueChips, StatusBadge } from '../../components/StatusBadge'
 import { formatDate, relativeTime } from '../../lib/format'
 import { formatDistance } from '../../lib/geo'
 
@@ -58,13 +59,15 @@ export function IssuePage() {
         </div>
       </header>
 
-      <div className="mt-4">
+      <div className="mt-4 flex flex-wrap gap-1.5">
+        <IssueChips synthetic={d.synthetic} recurrences={d.recurrence_count} />
         <EvidenceLevels levels={d.evidence_levels} />
       </div>
       {d.approximate_location && <p className="mt-2 text-xs text-navy-700">{t('issue.approximate')}</p>}
 
       <div className="mt-6 grid gap-6 md:grid-cols-[3fr_2fr]">
         <div className="space-y-6">
+          {d.links.length > 0 && <Links issue={d} />}
           <Reports issue={d} />
           <Timeline issue={d} />
         </div>
@@ -72,6 +75,7 @@ export function IssuePage() {
           <h2 id="scores" className="font-semibold">
             {t('issue.scoresTitle')}
           </h2>
+          <PriorityBreakdown value={d.priority} parts={d.priority_parts} hints={d.priority_hints} />
           <ScoreBar
             label={t('score.severity')}
             value={d.severity}
@@ -99,6 +103,31 @@ export function IssuePage() {
         </aside>
       </div>
     </article>
+  )
+}
+
+function Links({ issue }: { issue: IssueDetail }) {
+  const { t } = useTranslation()
+  return (
+    <section aria-labelledby="links">
+      <h2 id="links" className="font-semibold">
+        {t('links.title')}
+      </h2>
+      <ul className="mt-2 space-y-2">
+        {issue.links.map((l) => (
+          <li
+            key={`${l.type}-${l.direction}-${l.issue_id}`}
+            className="flex flex-wrap items-center gap-2 rounded-xl border border-navy-100 bg-white p-3 text-sm"
+          >
+            <span className="text-navy-700">{t(`links.${l.type}_${l.direction}`)}</span>
+            <Link to={`/issues/${l.issue_id}`} className="font-medium underline">
+              {l.ref}: {l.title}
+            </Link>
+            <StatusBadge status={l.status} />
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -184,6 +213,7 @@ function Timeline({ issue }: { issue: IssueDetail }) {
             <p>
               {t(`issue.event.${e.type.replace('.', '_')}`, {
                 defaultValue: e.type,
+                ref: typeof e.data.ref === 'string' ? e.data.ref : '',
                 from: e.from_status ? t(`issueStatus.${e.from_status}`) : '',
                 to: e.to_status ? t(`issueStatus.${e.to_status}`) : '',
               })}

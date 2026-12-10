@@ -200,7 +200,10 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Nearby */
+    /**
+     * Nearby
+     * @description Candidate issues for a pin, scored and explained (matching engine v1).
+     */
     get: operations['nearby_api_v1_issues_nearby_get']
     put?: never
     post?: never
@@ -289,6 +292,28 @@ export interface paths {
     get: operations['my_reports_api_v1_me_reports_get']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/issues/{issue_id}/links': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Link Issues
+     * @description Moderators link issues without merging anything (report 28.2).
+     *
+     *     Recurrence links are created by the system when a fixed problem comes back.
+     */
+    post: operations['link_issues_api_v1_issues__issue_id__links_post']
     delete?: never
     options?: never
     head?: never
@@ -547,6 +572,12 @@ export interface components {
       severity: number
       /** Confidence */
       confidence: number
+      /** Priority */
+      priority: number
+      /** Recurrence Count */
+      recurrence_count: number
+      /** Synthetic */
+      synthetic: boolean
       /** Evidence Levels */
       evidence_levels: string[]
       /**
@@ -572,10 +603,38 @@ export interface components {
       severity_parts: components['schemas']['ScorePart'][]
       /** Confidence Parts */
       confidence_parts: components['schemas']['ScorePart'][]
+      /** Priority Parts */
+      priority_parts: components['schemas']['PriorityPart'][]
+      /** Priority Hints */
+      priority_hints: string[]
+      /** Links */
+      links: components['schemas']['IssueLinkOut'][]
       /** Reports */
       reports: components['schemas']['ReportPublic'][]
       /** Timeline */
       timeline: components['schemas']['TimelineEvent'][]
+    }
+    /** IssueLinkOut */
+    IssueLinkOut: {
+      /** Type */
+      type: string
+      /** Direction */
+      direction: string
+      /** Issue Id */
+      issue_id: number
+      /** Ref */
+      ref: string
+      /** Title */
+      title: string
+      /** Status */
+      status: string
+      /** Reason */
+      reason: string | null
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
     }
     /** IssuePage */
     IssuePage: {
@@ -609,6 +668,12 @@ export interface components {
       severity: number
       /** Confidence */
       confidence: number
+      /** Priority */
+      priority: number
+      /** Recurrence Count */
+      recurrence_count: number
+      /** Synthetic */
+      synthetic: boolean
       /** Evidence Levels */
       evidence_levels: string[]
       /**
@@ -627,6 +692,29 @@ export interface components {
        */
       last_observed_at: string
     }
+    /** LinkIn */
+    LinkIn: {
+      /** To Issue Id */
+      to_issue_id: number
+      /**
+       * Type
+       * @enum {string}
+       */
+      type: 'duplicate' | 'related'
+      /** Reason */
+      reason: string
+    }
+    /** LinkOut */
+    LinkOut: {
+      /** Id */
+      id: number
+      /** From Issue Id */
+      from_issue_id: number
+      /** To Issue Id */
+      to_issue_id: number
+      /** Type */
+      type: string
+    }
     /** LoginIn */
     LoginIn: {
       /**
@@ -636,6 +724,17 @@ export interface components {
       email: string
       /** Password */
       password: string
+    }
+    /** MatchReason */
+    MatchReason: {
+      /** Key */
+      key: string
+      /** Metres */
+      metres?: number | null
+      /** Days */
+      days?: number | null
+      /** Words */
+      words?: string[] | null
     }
     /**
      * MeOut
@@ -702,6 +801,12 @@ export interface components {
       severity: number
       /** Confidence */
       confidence: number
+      /** Priority */
+      priority: number
+      /** Recurrence Count */
+      recurrence_count: number
+      /** Synthetic */
+      synthetic: boolean
       /** Evidence Levels */
       evidence_levels: string[]
       /**
@@ -723,6 +828,12 @@ export interface components {
       distance_m: number
       /** Same Category */
       same_category: boolean
+      /** Match Score */
+      match_score: number
+      /** Match Band */
+      match_band: string
+      /** Match Reasons */
+      match_reasons: components['schemas']['MatchReason'][]
     }
     /**
      * ObservationType
@@ -736,6 +847,21 @@ export interface components {
       lat: number
       /** Lng */
       lng: number
+    }
+    /** PriorityPart */
+    PriorityPart: {
+      /** Key */
+      key: string
+      /** Value */
+      value: number
+      /** Weight */
+      weight: number
+      /** Points */
+      points: number
+      /** Detail */
+      detail: {
+        [key: string]: unknown
+      }
     }
     /** RegisterIn */
     RegisterIn: {
@@ -815,6 +941,8 @@ export interface components {
       created_at: string
       /** Is Mine */
       is_mine: boolean
+      /** Synthetic */
+      synthetic: boolean
       /** Photos */
       photos: components['schemas']['EvidenceOut'][]
     }
@@ -1232,6 +1360,7 @@ export interface operations {
         category?: string[] | null
         status?: string
         q?: string | null
+        sort?: string
         limit?: number
         offset?: number
       }
@@ -1267,6 +1396,8 @@ export interface operations {
         lat: number
         lng: number
         category_id?: number | null
+        /** @description Draft description, for text matching */
+        q?: string | null
       }
       header?: never
       path?: never
@@ -1436,6 +1567,41 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['MyReportOut'][]
+        }
+      }
+    }
+  }
+  link_issues_api_v1_issues__issue_id__links_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        issue_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LinkIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LinkOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
         }
       }
     }

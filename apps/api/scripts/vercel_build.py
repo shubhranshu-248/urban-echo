@@ -1,4 +1,4 @@
-"""Runs on Vercel after dependencies install: apply migrations, then load reference data.
+"""Runs on Vercel after dependencies install: migrations, reference data, demo data.
 
 Keeping this in the deploy means the database schema always matches the deployed code,
 and the database password never has to leave Vercel's environment variables.
@@ -23,6 +23,13 @@ def main() -> None:
     ):
         print("$", " ".join(cmd[1:]), flush=True)
         subprocess.run(cmd, cwd=API_DIR, env=env, check=True)  # noqa: S603
+    # Labelled synthetic demo data for Echo Nagar, added once. Set UE_SEED_DEMO=0 to skip.
+    # A failure here must not block a deploy, so it only warns.
+    if os.environ.get("UE_SEED_DEMO", "1") != "0":
+        cmd = [sys.executable, "scripts/scenario.py", "seed-demo"]
+        print("$", " ".join(cmd[1:]), flush=True)
+        if subprocess.run(cmd, cwd=API_DIR, env=env, check=False).returncode:  # noqa: S603
+            print("WARNING: demo data could not be added.", flush=True)
 
 
 if __name__ == "__main__":

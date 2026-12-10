@@ -11,9 +11,10 @@ import {
   type NearbyIssue,
   type ReportCreatedOut,
 } from '../../api/hooks'
+import { MatchReasons } from '../../components/MatchReasons'
 import { StatusBadge } from '../../components/StatusBadge'
 import { clearDraft, isEmpty, loadDraft, newDraft, saveDraft, type ReportDraft } from '../../lib/draft'
-import { formatDistance, inServiceArea } from '../../lib/geo'
+import { inServiceArea } from '../../lib/geo'
 import { compressImage, readPhotoMeta } from '../../lib/image'
 import { relativeTime } from '../../lib/format'
 
@@ -193,15 +194,7 @@ function MatchStep({
   const shown = nearby.data ?? []
 
   function choose(i: NearbyIssue, rank: number) {
-    update({
-      linked: {
-        id: i.id,
-        ref: i.ref,
-        title: i.title,
-        reason: { distance_m: i.distance_m, same_category: i.same_category, rank, shown: shown.length },
-      },
-      observationType: 'still_present',
-    })
+    update(linkTo(draft, i, { rank, shown: shown.length, step: 'match' }))
     onNext()
   }
 
@@ -223,10 +216,11 @@ function MatchStep({
                   <p className="font-medium">{i.title}</p>
                   <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-navy-700">
                     <StatusBadge status={i.status} />
-                    {i.ref} · {t('report.away', { distance: formatDistance(i.distance_m) })} ·{' '}
-                    {i.same_category ? t('report.sameCategory') : t('report.otherCategory')} ·{' '}
-                    {t('explore.reports', { count: i.report_count })}
+                    {i.ref} · {t('explore.reports', { count: i.report_count })}
                   </p>
+                  <div className="mt-1.5">
+                    <MatchReasons band={i.match_band} score={i.match_score} reasons={i.match_reasons} />
+                  </div>
                 </div>
                 <button type="button" onClick={() => choose(i, rank)} className={secondary}>
                   {t('report.thisOne')}
@@ -250,6 +244,63 @@ function MatchStep({
           className={primary}
         >
           {shown.length > 0 ? t('report.noneMatch') : t('report.next')}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** Link the draft to an existing issue; a report joins an issue only in its category. */
+function linkTo(draft: ReportDraft, i: NearbyIssue, extra: Record<string, unknown>): Partial<ReportDraft> {
+  const sameCategory = draft.categoryId === i.category_id
+  return {
+    linked: {
+      id: i.id,
+      ref: i.ref,
+      title: i.title,
+      reason: { ...extra, band: i.match_band, score: i.match_score, distance_m: i.distance_m },
+    },
+    observationType: 'still_present',
+    categoryId: i.category_id,
+    hazardFlags: sameCategory ? draft.hazardFlags : [],
+    categoryChanged: !sameCategory,
+  }
+}
+
+/** After the description is typed, text can reveal a match the pin alone did not. */
+function MatchNudge({ draft, update }: StepProps) {
+  const { t } = useTranslation()
+  const [text, setText] = useState(draft.description)
+  const [dismissed, setDismissed] = useState<number[]>([])
+  useEffect(() => {
+    const id = window.setTimeout(() => setText(draft.description), 600)
+    return () => window.clearTimeout(id)
+  }, [draft.description])
+  const enabled = !draft.linked && text.trim().length >= 15
+  const nearby = useNearby(draft.point, draft.categoryId, text, enabled)
+  const hit = enabled
+    ? nearby.data?.find((c) => c.match_band === 'strong' && !dismissed.includes(c.id))
+    : undefined
+  if (!hit) return null
+  return (
+    <div className="rounded-xl border border-teal-600/40 bg-teal-50 p-4" role="status">
+      <p className="text-sm font-medium text-teal-600">{t('report.nudgeTitle')}</p>
+      <p className="mt-1 font-medium">
+        {hit.ref}: {hit.title}
+      </p>
+      <div className="mt-1.5">
+        <MatchReasons band={hit.match_band} score={hit.match_score} reasons={hit.match_reasons} />
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={primary}
+          onClick={() => update(linkTo(draft, hit, { step: 'details' }))}
+        >
+          {t('report.nudgeAdd')}
+        </button>
+        <button type="button" className={secondary} onClick={() => setDismissed((d) => [...d, hit.id])}>
+          {t('report.nudgeDismiss')}
         </button>
       </div>
     </div>
@@ -320,6 +371,7 @@ function DetailsStep({
       {draft.linked && (
         <p className="rounded-md bg-teal-50 px-4 py-2 text-sm text-teal-600">
           {t('report.linkingTo', { ref: draft.linked.ref, title: draft.linked.title })}
+          {draft.categoryChanged && <span className="block text-xs">{t('report.categoryChanged')}</span>}
         </p>
       )}
 
@@ -363,6 +415,8 @@ function DetailsStep({
           {t('report.descriptionHint')}
         </p>
       </div>
+
+      <MatchNudge draft={draft} update={update} />
 
       {category && category.hazard_flags.length > 0 && (
         <fieldset>

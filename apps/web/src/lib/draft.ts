@@ -10,6 +10,8 @@ export type ReportDraft = {
   /** Existing issue the reporter chose to add to, if any. */
   linked: { id: number; ref: string; title: string; reason: Record<string, unknown> } | null
   observationType: 'new' | 'still_present' | 'looks_fixed' | 'got_worse'
+  /** The reporter picked an issue of another category; the report adopts its category. */
+  categoryChanged: boolean
   /** Already uploaded photos (ids are only usable by this user). */
   photos: { id: string; url: string }[]
   idempotencyKey: string
@@ -24,6 +26,7 @@ export function newDraft(): ReportDraft {
     hazardFlags: [],
     linked: null,
     observationType: 'new',
+    categoryChanged: false,
     photos: [],
     idempotencyKey: crypto.randomUUID(),
     savedAt: new Date().toISOString(),

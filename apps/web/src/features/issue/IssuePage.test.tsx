@@ -13,6 +13,35 @@ const detail = issue({
     { key: 'hazard:dark_crossing', points: 20 },
   ],
   confidence_parts: [{ key: 'reported_claim', points: 15 }],
+  recurrence_count: 1,
+  synthetic: true,
+  priority_parts: [
+    { key: 'severity', value: 50, weight: 0.3, points: 15, detail: {} },
+    { key: 'support', value: 30, weight: 0.2, points: 6, detail: { reporters: 1, active_in_area: 4 } },
+    {
+      key: 'context',
+      value: 35,
+      weight: 0.15,
+      points: 5.3,
+      detail: { places: [{ kind: 'school', name: 'Echo Nagar Primary School (demo)', metres: 40 }] },
+    },
+    { key: 'recurrence', value: 40, weight: 0.15, points: 6, detail: { times: 1 } },
+    { key: 'confidence', value: 45, weight: 0.1, points: 4.5, detail: {} },
+    { key: 'age', value: 5, weight: 0.1, points: 0.5, detail: { days: 3 } },
+  ],
+  priority_hints: ['neighbours_confirm'],
+  links: [
+    {
+      type: 'recurrence',
+      direction: 'from',
+      issue_id: 3,
+      ref: 'UE-00003',
+      title: 'Old streetlight',
+      status: 'closed',
+      reason: null,
+      created_at: '2026-12-01T10:00:00Z',
+    },
+  ],
   reports: [
     {
       id: 1,
@@ -21,6 +50,7 @@ const detail = issue({
       moderation_state: 'unreviewed',
       created_at: '2026-12-01T10:00:00Z',
       is_mine: true,
+      synthetic: false,
       photos: [
         {
           id: 'abc',
@@ -57,6 +87,13 @@ it('explains scores, shows reports with labels and the timeline', async () => {
   expect(screen.getByText('Your report')).toBeInTheDocument()
   expect(screen.getByText(/Photo taken 12 m from the pin/)).toBeInTheDocument()
   expect(screen.getByText('Issue created from a report')).toBeInTheDocument()
+  expect(screen.getByRole('meter', { name: 'Priority' })).toBeInTheDocument()
+  expect(screen.getByText('Echo Nagar Primary School (demo), 40 m')).toBeInTheDocument()
+  expect(screen.getByText('More neighbours confirming it is still there')).toBeInTheDocument()
+  expect(screen.getByText('Came back after')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'UE-00003: Old streetlight' })).toHaveAttribute('href', '/issues/3')
+  expect(screen.getByText('↻ Came back ×1')).toBeInTheDocument()
+  expect(screen.getByText('Synthetic demo data')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'I see this too' })).toHaveAttribute('href', '/report?issue=7')
 })
 

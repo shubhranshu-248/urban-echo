@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useCategories, useIssues, type IssueFilters, type IssueSummary } from '../../api/hooks'
-import { EvidenceLevels, StatusBadge } from '../../components/StatusBadge'
+import { EvidenceLevels, IssueChips, StatusBadge } from '../../components/StatusBadge'
 import { relativeTime } from '../../lib/format'
 
 // MapLibre is large; load it only when a map is on screen.
@@ -30,6 +30,7 @@ export function ExplorePage() {
       : 'open',
     category: params.get('category') ?? undefined,
     q: params.get('q') ?? undefined,
+    sort: params.get('sort') === 'recent' ? 'recent' : 'priority',
   }
   const issues = useIssues(filters)
 
@@ -115,6 +116,17 @@ export function ExplorePage() {
             ))}
           </div>
         </fieldset>
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t('explore.sort')}
+          <select
+            value={filters.sort}
+            onChange={(e) => update('sort', e.target.value === 'recent' ? 'recent' : undefined)}
+            className="rounded-md border border-navy-100 bg-white px-3 py-2 font-normal"
+          >
+            <option value="priority">{t('explore.sortPriority')}</option>
+            <option value="recent">{t('explore.sortRecent')}</option>
+          </select>
+        </label>
         <button
           type="submit"
           className="rounded-md border border-navy-100 px-3 py-2 text-sm hover:bg-navy-50"
@@ -189,10 +201,12 @@ function IssueCard({ issue, category }: { issue: IssueSummary; category: string 
           <StatusBadge status={issue.status} />
         </div>
         <p className="mt-1 text-xs text-navy-700">
-          {issue.ref} · {category} · {t('explore.reports', { count: issue.report_count })} ·{' '}
+          <span className="font-medium text-navy-900">{t('priority.value', { value: issue.priority })}</span>{' '}
+          · {issue.ref} · {category} · {t('explore.reports', { count: issue.report_count })} ·{' '}
           {t('explore.updated', { when: relativeTime(issue.last_observed_at) })}
         </p>
-        <div className="mt-2">
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <IssueChips synthetic={issue.synthetic} recurrences={issue.recurrence_count} />
           <EvidenceLevels levels={issue.evidence_levels} />
         </div>
       </Link>

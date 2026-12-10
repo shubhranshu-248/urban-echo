@@ -19,6 +19,8 @@ it('lists open issues with status and evidence labels', async () => {
   expect(screen.getByText('(1 issue)')).toBeInTheDocument()
   const issuesCall = fetch.mock.calls.map((c) => String(c[0])).find((u) => u.includes('/issues?'))
   expect(issuesCall).toContain('status=open')
+  expect(issuesCall).toContain('sort=priority')
+  expect(screen.getByText('Priority 42')).toBeInTheDocument()
 })
 
 it('passes filters from the URL to the API and shows an empty state', async () => {

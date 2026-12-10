@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from urban_echo.connect import service as connect
 from urban_echo.core import pii
 from urban_echo.core.config import get_settings
 from urban_echo.core.geo import distance_m, make_point, snap_point
@@ -39,7 +40,9 @@ def _in_service_area(lat: float, lng: float) -> bool:
     return min_lng <= lng <= max_lng and min_lat <= lat <= max_lat
 
 
-def create_report(db: Session, user: User, body: ReportCreateIn) -> CreateResult:
+def create_report(
+    db: Session, user: User, body: ReportCreateIn, *, synthetic: bool = False
+) -> CreateResult:
     existing = db.scalar(
         select(Report).where(
             Report.reporter_id == user.id, Report.idempotency_key == body.idempotency_key
@@ -66,6 +69,16 @@ def create_report(db: Session, user: User, body: ReportCreateIn) -> CreateResult
     held = bool(pii_flags)
 
     evidence = _claim_evidence(db, user, body.evidence_ids)
+    # Score candidates with the final inputs, so the logged decision is reproducible.
+    candidates = connect.find_candidates(
+        db,
+        user,
+        lat=body.lat,
+        lng=body.lng,
+        category_id=category.id,
+        description=body.description,
+        include_issue_id=body.issue_id,
+    )
 
     created_issue = False
     if body.issue_id is not None:
@@ -81,6 +94,7 @@ def create_report(db: Session, user: User, body: ReportCreateIn) -> CreateResult
             public_point=public_point,
             visibility=Visibility.LIMITED if held else Visibility.PUBLIC,
             status=IssueStatus.SUBMITTED,
+            synthetic=synthetic,
         )
         db.add(issue)
         db.flush()
@@ -94,6 +108,7 @@ def create_report(db: Session, user: User, body: ReportCreateIn) -> CreateResult
                 to_status=IssueStatus.SUBMITTED.value,
             )
         )
+        connect.detect_recurrence(db, issue, category)
 
     report = Report(
         issue_id=issue.id,
@@ -107,7 +122,8 @@ def create_report(db: Session, user: User, body: ReportCreateIn) -> CreateResult
         moderation_state=ModerationState.HELD if held else ModerationState.UNREVIEWED,
         pii_flags=pii_flags,
         idempotency_key=body.idempotency_key,
-        link_reason=(body.match_reason or {}) if not created_issue else {},
+        link_reason={} if created_issue else _link_reason(body, candidates, issue.id),
+        synthetic=synthetic,
     )
     db.add(report)
     try:
@@ -118,6 +134,7 @@ def create_report(db: Session, user: User, body: ReportCreateIn) -> CreateResult
         return create_report(db, user, body)
     for e in evidence:
         e.report_id = report.id
+    connect.log_decision(db, report, candidates, None if created_issue else issue.id)
     db.add(
         IssueEvent(
             issue_id=issue.id,
@@ -145,6 +162,18 @@ def create_report(db: Session, user: User, body: ReportCreateIn) -> CreateResult
     db.commit()
     db.refresh(issue)
     return CreateResult(report, issue, created_issue)
+
+
+def _link_reason(
+    body: ReportCreateIn, candidates: list[connect.Candidate], issue_id: int
+) -> dict[str, Any]:
+    """Why this report joined an existing issue: what the reporter saw, and our own score."""
+    chosen = next((c for c in candidates if c.issue.id == issue_id), None)
+    out: dict[str, Any] = {"shown": body.match_reason or {}}
+    if chosen is not None:
+        out["score"] = chosen.scored.as_dict()
+        out["reasons"] = chosen.scored.reasons
+    return out
 
 
 def _claim_evidence(db: Session, user: User, ids: list[uuid.UUID]) -> list[Evidence]:

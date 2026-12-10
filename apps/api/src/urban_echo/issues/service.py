@@ -1,20 +1,33 @@
 """Reading issues with privacy-aware visibility, and keeping their derived scores fresh."""
 
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import Select, and_, exists, func, or_, select
 from sqlalchemy.orm import Session
 
-from urban_echo.core.geo import distance_m, make_point, within_m
-from urban_echo.geo.models import Area
+from urban_echo.connect.models import IssueLink
+from urban_echo.core.geo import distance_m, within_m
+from urban_echo.geo.models import Area, Place
 from urban_echo.identity.models import Role, User
+from urban_echo.issues import priority as prio
 from urban_echo.issues import scoring
-from urban_echo.issues.models import OPEN_STATUSES, Issue, IssueEvent, IssueStatus, Visibility
+from urban_echo.issues.models import (
+    OPEN_STATUSES,
+    Issue,
+    IssueEvent,
+    IssueStatus,
+    PrioritySnapshot,
+    Visibility,
+)
 from urban_echo.issues.schemas import (
     IssueDetail,
+    IssueLinkOut,
     IssueSummary,
     NearbyIssue,
     Point,
+    PriorityPart,
     ReportPublic,
     ScorePart,
     TimelineEvent,
@@ -102,6 +115,9 @@ def _summary(row: Any, cls: type[IssueSummary] = IssueSummary, **extra: Any) -> 
         report_count=issue.report_count,
         severity=issue.severity,
         confidence=issue.confidence,
+        priority=issue.priority,
+        recurrence_count=issue.recurrence_count,
+        synthetic=issue.synthetic,
         evidence_levels=evidence_levels(issue.status),
         created_at=issue.created_at,
         updated_at=issue.updated_at,
@@ -120,6 +136,7 @@ def list_issues(
     q: str | None,
     limit: int,
     offset: int,
+    sort: str = "priority",
 ) -> tuple[list[IssueSummary], int]:
     query = _summary_query().where(visible_issues(user))
     query = query.where(Issue.status.in_(STATUS_GROUPS.get(status_group, STATUS_GROUPS["open"])))
@@ -132,42 +149,30 @@ def list_issues(
     if q:
         query = query.where(Issue.title.ilike(f"%{q.strip()[:80]}%"))
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
-    rows = db.execute(query.order_by(Issue.updated_at.desc()).limit(limit).offset(offset)).all()
+    order = (
+        (Issue.priority.desc(), Issue.updated_at.desc())
+        if sort == "priority"
+        else (Issue.updated_at.desc(),)
+    )
+    rows = db.execute(query.order_by(*order, Issue.id.desc()).limit(limit).offset(offset)).all()
     return [_summary(r) for r in rows], total
 
 
 def nearby(
-    db: Session, user: User | None, lat: float, lng: float, category_id: int | None
+    db: Session,
+    user: User | None,
+    lat: float,
+    lng: float,
+    category_id: int | None,
+    description: str | None = None,
 ) -> list[NearbyIssue]:
-    """Match-first discovery (upgrade U1): open issues close to a pin, nearest first.
+    """Match-first discovery (U1) ranked by the explainable matching engine (U5)."""
+    from urban_echo.connect import service as connect  # noqa: PLC0415 (import cycle)
 
-    Milestone 3 replaces this ordering with the explainable multi-signal score.
-    """
-    radius = 150.0
-    if category_id is not None:
-        cat_radius = db.scalar(select(Category.match_radius_m).where(Category.id == category_id))
-        if cat_radius:
-            radius = max(radius, cat_radius * 3.0)
-    here = make_point(lat, lng)
-    dist = distance_m(Issue.precise_point, here)
-    rows = db.execute(
-        _summary_query()
-        .add_columns(dist.label("distance"))
-        .where(visible_issues(user))
-        .where(Issue.status.in_(OPEN_STATUSES))
-        .where(within_m(Issue.precise_point, here, radius))
-        .order_by(dist)
-        .limit(6)
-    ).all()
-    return [
-        _summary(
-            r,
-            NearbyIssue,
-            distance_m=round(r.distance),
-            same_category=category_id is not None and r[0].category_id == category_id,
-        )
-        for r in rows
-    ]
+    found = connect.find_candidates(
+        db, user, lat=lat, lng=lng, category_id=category_id, description=description
+    )
+    return [connect.to_nearby(c, category_id) for c in found]
 
 
 def evidence_out(e: Evidence) -> EvidenceOut:
@@ -215,23 +220,29 @@ def get_detail(db: Session, user: User | None, issue_id: int) -> IssueDetail | N
                 moderation_state=r.moderation_state.value,
                 created_at=r.created_at,
                 is_mine=mine,
+                synthetic=r.synthetic,
                 photos=[evidence_out(e) for e in photos.get(r.id, [])],
             )
         )
     events = db.scalars(
-        select(IssueEvent).where(IssueEvent.issue_id == issue.id).order_by(IssueEvent.created_at)
+        select(IssueEvent)
+        .where(IssueEvent.issue_id == issue.id)
+        .order_by(IssueEvent.created_at, IssueEvent.id)
     )
     area_name = (
         db.scalar(select(Area.name).where(Area.id == issue.area_id)) if issue.area_id else None
     )
-    _, sev_parts, conf_parts = _scores(db, issue)
+    sc = _scores(db, issue)
     detail: IssueDetail = _summary(
         row,
         IssueDetail,
         area_name=area_name,
         hazard_flags=issue.hazard_flags,
-        severity_parts=[ScorePart(**p.as_dict()) for p in sev_parts],
-        confidence_parts=[ScorePart(**p.as_dict()) for p in conf_parts],
+        severity_parts=[ScorePart(**p.as_dict()) for p in sc.severity_parts],
+        confidence_parts=[ScorePart(**p.as_dict()) for p in sc.confidence_parts],
+        priority_parts=[PriorityPart(**p.as_dict()) for p in sc.priority_parts],
+        priority_hints=sc.hints,
+        links=_links(db, user, issue.id),
         reports=out_reports,
         timeline=[
             TimelineEvent(
@@ -249,9 +260,79 @@ def get_detail(db: Session, user: User | None, issue_id: int) -> IssueDetail | N
     return detail
 
 
-def _scores(
-    db: Session, issue: Issue
-) -> tuple[tuple[int, int, int], list[scoring.Part], list[scoring.Part]]:
+def _links(db: Session, user: User | None, issue_id: int) -> list[IssueLinkOut]:
+    out = []
+    for direction, mine, other in (
+        ("from", IssueLink.from_issue_id, IssueLink.to_issue_id),
+        ("to", IssueLink.to_issue_id, IssueLink.from_issue_id),
+    ):
+        rows = db.execute(
+            select(IssueLink, Issue)
+            .join(Issue, Issue.id == other)
+            .where(mine == issue_id)
+            .where(visible_issues(user))
+            .order_by(IssueLink.created_at)
+        ).all()
+        out += [
+            IssueLinkOut(
+                type=link.type,
+                direction=direction,
+                issue_id=o.id,
+                ref=o.ref,
+                title=o.title,
+                status=o.status.value,
+                reason=link.reason,
+                created_at=link.created_at,
+            )
+            for link, o in rows
+        ]
+    return out
+
+
+@dataclass
+class Scores:
+    severity: int
+    confidence: int
+    report_count: int
+    priority: int
+    hazard_flags: list[str]
+    severity_parts: list[scoring.Part]
+    confidence_parts: list[scoring.Part]
+    priority_parts: list[prio.Component]
+    hints: list[str]
+
+
+def point_of(issue: Issue) -> Any:
+    """The issue's stored point as SQL (the loaded attribute is raw WKB, not a geometry)."""
+    return select(Issue.precise_point).where(Issue.id == issue.id).scalar_subquery()
+
+
+def _active_reporters(db: Session, issue: Issue) -> int:
+    """Distinct residents reporting in this issue's area in the last 90 days."""
+    since = datetime.now(UTC) - timedelta(days=90)
+    query = (
+        select(func.count(func.distinct(Report.reporter_id)))
+        .join(Issue, Issue.id == Report.issue_id)
+        .where(Report.created_at >= since)
+    )
+    if issue.area_id is not None:
+        query = query.where(Issue.area_id == issue.area_id)
+    else:
+        query = query.where(within_m(Report.precise_point, point_of(issue), 1000.0))
+    return db.scalar(query) or 0
+
+
+def _places_near(db: Session, issue: Issue) -> list[tuple[str, str, float]]:
+    dist = distance_m(Place.point, point_of(issue))
+    rows = db.execute(
+        select(Place.kind, Place.name, dist.label("d")).where(
+            within_m(Place.point, point_of(issue), prio.PLACE_RADIUS_M)
+        )
+    ).all()
+    return [(r.kind, r.name, float(r.d)) for r in rows]
+
+
+def _scores(db: Session, issue: Issue) -> Scores:
     category = db.get(Category, issue.category_id)
     if category is None:
         raise LookupError(f"Issue {issue.id} has no category")
@@ -268,23 +349,68 @@ def _scores(
     )
     flags = sorted({f for r in reports for f in r.hazard_flags})
     sev, sev_parts = scoring.severity(category.base_severity, category.hazard_flags, flags)
+    plausible = sum(scoring.photo_is_plausible(e.provenance) for e in evidence)
+    reporters = len({r.reporter_id for r in reports})
     conf, conf_parts = scoring.confidence(
-        reporters=len({r.reporter_id for r in reports}),
+        reporters=reporters,
         longest_description=max((len(r.description) for r in reports), default=0),
         photos=len(evidence),
-        plausible_photos=sum(scoring.photo_is_plausible(e.provenance) for e in evidence),
+        plausible_photos=plausible,
         moderator_confirmed=issue.status in REVIEWED,
     )
-    return (sev, conf, len(reports)), sev_parts, conf_parts
+    created = issue.created_at or datetime.now(UTC)
+    end = issue.resolved_at or datetime.now(UTC)
+    total, parts = prio.compute(
+        severity=sev,
+        confidence=conf,
+        reporters=reporters,
+        active_reporters_in_area=_active_reporters(db, issue),
+        days_open=(end - created).total_seconds() / 86400,
+        places=_places_near(db, issue),
+        recurrences=issue.recurrence_count,
+    )
+    return Scores(
+        severity=sev,
+        confidence=conf,
+        report_count=len(reports),
+        priority=total,
+        hazard_flags=flags,
+        severity_parts=sev_parts,
+        confidence_parts=conf_parts,
+        priority_parts=parts,
+        hints=prio.hints(parts, has_photo=bool(evidence), has_plausible_photo=plausible > 0),
+    )
 
 
 def refresh(db: Session, issue: Issue) -> None:
-    """Recompute cached fields from the source-of-truth rows (call before commit)."""
+    """Recompute cached fields from the source-of-truth rows (call before commit).
+
+    A PrioritySnapshot is written whenever the priority or any component changes, so
+    the explanation shown at any past moment can be reconstructed.
+    """
     db.flush()
-    (sev, conf, count), _, _ = _scores(db, issue)
-    reports = select(Report).where(
-        Report.issue_id == issue.id, Report.moderation_state != ModerationState.REJECTED
+    sc = _scores(db, issue)
+    issue.hazard_flags = sc.hazard_flags
+    issue.severity, issue.confidence, issue.report_count = (
+        sc.severity,
+        sc.confidence,
+        sc.report_count,
     )
-    issue.hazard_flags = sorted({f for r in db.scalars(reports) for f in r.hazard_flags})
-    issue.severity, issue.confidence, issue.report_count = sev, conf, count
+    components = [p.as_dict() for p in sc.priority_parts]
+    last = db.scalar(
+        select(PrioritySnapshot)
+        .where(PrioritySnapshot.issue_id == issue.id)
+        .order_by(PrioritySnapshot.id.desc())
+        .limit(1)
+    )
+    if last is None or last.total != sc.priority or last.components != components:
+        db.add(
+            PrioritySnapshot(
+                issue_id=issue.id,
+                total=sc.priority,
+                weights_version=prio.WEIGHTS_VERSION,
+                components=components,
+            )
+        )
+    issue.priority = sc.priority
     issue.updated_at = func.now()

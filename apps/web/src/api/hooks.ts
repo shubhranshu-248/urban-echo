@@ -79,10 +79,23 @@ export type ReportCreatedOut = components['schemas']['ReportCreatedOut']
 export type EvidenceOut = components['schemas']['EvidenceOut']
 export type MyReport = components['schemas']['MyReportOut']
 
-export type IssueFilters = { category?: string; status: 'open' | 'resolved' | 'all'; q?: string }
+export type MatchReason = components['schemas']['MatchReason']
+export type PriorityPart = components['schemas']['PriorityPart']
+export type IssueLink = components['schemas']['IssueLinkOut']
+
+export type IssueFilters = {
+  category?: string
+  status: 'open' | 'resolved' | 'all'
+  q?: string
+  sort?: 'priority' | 'recent'
+}
 
 export function useIssues(filters: IssueFilters) {
-  const params = new URLSearchParams({ status: filters.status, limit: '500' })
+  const params = new URLSearchParams({
+    status: filters.status,
+    limit: '500',
+    sort: filters.sort ?? 'priority',
+  })
   if (filters.category) params.append('category', filters.category)
   if (filters.q) params.set('q', filters.q)
   return useQuery({
@@ -100,13 +113,22 @@ export function useIssue(id: number) {
   })
 }
 
-export function useNearby(point: { lat: number; lng: number } | null, categoryId: number | null) {
+/** Scored match candidates. Pass the draft description to use the text signal too. */
+export function useNearby(
+  point: { lat: number; lng: number } | null,
+  categoryId: number | null,
+  description = '',
+  enabled = true,
+) {
+  const q = description.trim()
   return useQuery({
-    queryKey: ['nearby', point, categoryId],
-    enabled: point !== null && categoryId !== null,
+    queryKey: ['nearby', point, categoryId, q],
+    enabled: enabled && point !== null && categoryId !== null,
+    staleTime: 30_000,
     queryFn: () => {
       const p = new URLSearchParams({ lat: String(point!.lat), lng: String(point!.lng) })
       p.set('category_id', String(categoryId))
+      if (q) p.set('q', q.slice(0, 1000))
       return api<NearbyIssue[]>(`/issues/nearby?${p.toString()}`)
     },
   })

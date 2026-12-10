@@ -32,6 +32,7 @@ def list_issues(
     category: Annotated[list[str] | None, Query()] = None,
     status_group: Annotated[str, Query(alias="status", pattern="^(open|resolved|all)$")] = "open",
     q: Annotated[str | None, Query(max_length=80)] = None,
+    sort: Annotated[str, Query(pattern="^(priority|recent)$")] = "priority",
     limit: Annotated[int, Query(ge=1, le=500)] = 200,
     offset: Annotated[int, Query(ge=0)] = 0,
     db: Session = Depends(get_db),
@@ -46,6 +47,7 @@ def list_issues(
         q=q,
         limit=limit,
         offset=offset,
+        sort=sort,
     )
     return IssuePage(items=items, total=total)
 
@@ -55,10 +57,14 @@ def nearby(
     lat: Annotated[float, Query(ge=-90, le=90)],
     lng: Annotated[float, Query(ge=-180, le=180)],
     category_id: int | None = None,
+    q: Annotated[
+        str | None, Query(max_length=1000, description="Draft description, for text matching")
+    ] = None,
     db: Session = Depends(get_db),
     user: User | None = Depends(optional_user),
 ) -> list[NearbyIssue]:
-    return service.nearby(db, user, lat, lng, category_id)
+    """Candidate issues for a pin, scored and explained (matching engine v1)."""
+    return service.nearby(db, user, lat, lng, category_id, q)
 
 
 @router.get("/{issue_id}", response_model=IssueDetail)

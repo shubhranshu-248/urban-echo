@@ -6,6 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from urban_echo import __version__
+from urban_echo.connect.router import router as connect_router
 from urban_echo.core.config import get_settings
 from urban_echo.core.csrf import csrf_middleware
 from urban_echo.core.db import get_db
@@ -48,6 +49,7 @@ def create_app() -> FastAPI:
     api.include_router(geo_router)
     api.include_router(issues_router)
     api.include_router(reports_router)
+    api.include_router(connect_router)
     app.include_router(api)
     return app
 

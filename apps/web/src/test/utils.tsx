@@ -58,10 +58,30 @@ export function issue(overrides: Record<string, unknown> = {}) {
     report_count: 2,
     severity: 50,
     confidence: 45,
+    priority: 42,
+    recurrence_count: 0,
+    synthetic: false,
     evidence_levels: ['reported'],
     created_at: '2026-12-01T10:00:00Z',
     updated_at: '2026-12-02T10:00:00Z',
     last_observed_at: '2026-12-02T10:00:00Z',
+    ...overrides,
+  }
+}
+
+export function candidate(overrides: Record<string, unknown> = {}) {
+  return {
+    ...issue(),
+    distance_m: 18,
+    same_category: true,
+    match_score: 92,
+    match_band: 'strong',
+    match_reasons: [
+      { key: 'distance', metres: 18 },
+      { key: 'same_category' },
+      { key: 'shared_words', words: ['pothole'] },
+      { key: 'last_seen', days: 2 },
+    ],
     ...overrides,
   }
 }

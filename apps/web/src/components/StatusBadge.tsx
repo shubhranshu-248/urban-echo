@@ -59,3 +59,22 @@ export function EvidenceLevels({ levels }: { levels: string[] }) {
     </ul>
   )
 }
+
+/** Labels that must travel with an issue wherever it is listed. */
+export function IssueChips({ synthetic, recurrences }: { synthetic: boolean; recurrences: number }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      {recurrences > 0 && (
+        <span className="rounded border border-amber-600/40 bg-amber-50 px-1.5 py-0.5 text-xs text-amber-600">
+          ↻ {t('chips.recurrence', { count: recurrences })}
+        </span>
+      )}
+      {synthetic && (
+        <span className="rounded border border-dashed border-navy-700/40 px-1.5 py-0.5 text-xs text-navy-700">
+          {t('chips.synthetic')}
+        </span>
+      )}
+    </>
+  )
+}
