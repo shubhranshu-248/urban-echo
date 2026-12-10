@@ -23,8 +23,8 @@ and treats "resolved" as a claim that needs evidence and community confirmation.
 | M1 Foundation | Repo, schema, migrations, auth, roles, categories, areas, CI | Done |
 | M2 Observe | Match-first reporting, map, issue pages, photo evidence | Done |
 | M3 Connect | Scored matching, typed links, recurrence, explainable priority, synthetic demo | Done |
-| M4 Account | Moderation, lifecycle, resolution verification | Next |
-| M5 Understand | Neighbourhood Pulse, dossiers, accessibility, demo | Planned |
+| M4 Account | Lifecycle state machine, verified fixes with challenge window and watch period, moderation queue and appeals, context notes | Done |
+| M5 Understand | Neighbourhood Pulse, dossiers, accessibility, demo | Next |
 
 The full strategy (stack choices, data model, upgrade options, milestones) is in
 [`docs/adr`](docs/adr) and the project strategy document.

@@ -59,7 +59,7 @@ def find_candidates(
             Category.recurrence_window_days,
         )
         .where(issues.visible_issues(user))
-        .where(Issue.status.in_(OPEN_STATUSES))
+        .where(Issue.status.in_(OPEN_STATUSES | {IssueStatus.WATCHING}))
         .where(or_(near, Issue.id == include_issue_id) if include_issue_id else near)
     )
     rows = db.execute(query).all()

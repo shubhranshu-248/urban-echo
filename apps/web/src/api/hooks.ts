@@ -171,3 +171,103 @@ export async function uploadEvidence(
   }
   return (await res.json()) as EvidenceOut
 }
+
+// ---- Milestone 4: lifecycle, verification, moderation, notes, admin -------------------
+
+export type Resolution = components['schemas']['ResolutionOut']
+export type IssueNote = components['schemas']['NoteOut']
+export type QueueOut = components['schemas']['QueueOut']
+export type QueueItem = components['schemas']['QueueItem']
+export type UserRow = components['schemas']['UserRow']
+
+/** Mutations that return the updated issue write it straight into the cache. */
+function useIssueMutation<B>(issueId: number, path: string, method = 'POST') {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: B) =>
+      api<IssueDetail>(`/issues/${issueId}${path}`, { method, body: JSON.stringify(body) }),
+    onSuccess: (d) => {
+      qc.setQueryData(['issue', issueId], d)
+      void qc.invalidateQueries({ queryKey: ['issues'] })
+      void qc.invalidateQueries({ queryKey: ['queue'] })
+    },
+  })
+}
+
+export const useTransition = (id: number) =>
+  useIssueMutation<{ action: string; reason?: string | null }>(id, '/transitions')
+export const useSubmitResolution = (id: number) =>
+  useIssueMutation<{ note: string; evidence_ids: string[] }>(id, '/resolutions')
+export const useDecideResolution = (id: number, resolutionId: number) =>
+  useIssueMutation<{ outcome: string; reason?: string | null }>(id, `/resolutions/${resolutionId}/decision`)
+export const useAddNote = (id: number) =>
+  useIssueMutation<{ kind: string; text?: string | null; since?: string | null }>(id, '/notes')
+export const useEditTitle = (id: number) =>
+  useIssueMutation<{ title: string; reason: string }>(id, '', 'PATCH')
+
+export function useQueue(kind: 'all' | 'held' | 'appeals', enabled = true) {
+  return useQuery({
+    queryKey: ['queue', kind],
+    enabled,
+    queryFn: () => api<QueueOut>(`/moderation/queue?kind=${kind}`),
+  })
+}
+
+function useStaffMutation<B>(path: (b: B) => string, body: (b: B) => unknown) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (b: B) => api<void>(path(b), { method: 'POST', body: JSON.stringify(body(b)) }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['queue'] })
+      void qc.invalidateQueries({ queryKey: ['issues'] })
+      void qc.invalidateQueries({ queryKey: ['issue'] })
+      void qc.invalidateQueries({ queryKey: ['my-reports'] })
+    },
+  })
+}
+
+type ModerateArgs = {
+  reportId: number
+  action: 'approve' | 'hold' | 'reject'
+  reason?: string
+  note?: string
+}
+export const useModerate = () =>
+  useStaffMutation<ModerateArgs>(
+    (b) => `/moderation/reports/${b.reportId}`,
+    ({ action, reason, note }) => ({ action, reason, note }),
+  )
+export const useDecideAppeal = () =>
+  useStaffMutation<{ reportId: number; overturn: boolean; note: string }>(
+    (b) => `/moderation/reports/${b.reportId}/appeal`,
+    ({ overturn, note }) => ({ overturn, note }),
+  )
+export const useModerateNote = () =>
+  useStaffMutation<{ noteId: number; action: 'approve' | 'reject' }>(
+    (b) => `/moderation/notes/${b.noteId}`,
+    ({ action }) => ({ action }),
+  )
+export const useAppeal = () =>
+  useStaffMutation<{ reportId: number; reason: string }>(
+    (b) => `/reports/${b.reportId}/appeal`,
+    ({ reason }) => ({ reason }),
+  )
+
+export function useAdminUsers(q: string) {
+  return useQuery({
+    queryKey: ['admin-users', q],
+    queryFn: () => api<UserRow[]>(`/admin/users${q ? `?q=${encodeURIComponent(q)}` : ''}`),
+  })
+}
+
+export function useSetRole() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (b: { userId: string; role: string; reason: string }) =>
+      api<Me>(`/admin/users/${b.userId}/role`, {
+        method: 'PUT',
+        body: JSON.stringify({ role: b.role, reason: b.reason }),
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['admin-users'] }),
+  })
+}

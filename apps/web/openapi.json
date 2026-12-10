@@ -710,6 +710,57 @@
       }
      }
     }
+   },
+   "patch": {
+    "tags": [
+     "lifecycle"
+    ],
+    "summary": "Edit Title",
+    "description": "Auto titles are generic; moderators make them specific (e.g. name the landmark).",
+    "operationId": "edit_title_api_v1_issues__issue_id__patch",
+    "parameters": [
+     {
+      "name": "issue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Issue Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TitleIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IssueDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
    }
   },
   "/api/v1/reports": {
@@ -907,10 +958,582 @@
      }
     }
    }
+  },
+  "/api/v1/issues/{issue_id}/transitions": {
+   "post": {
+    "tags": [
+     "lifecycle"
+    ],
+    "summary": "Transition",
+    "description": "Move an issue along the lifecycle. The state machine checks role and reason.",
+    "operationId": "transition_api_v1_issues__issue_id__transitions_post",
+    "parameters": [
+     {
+      "name": "issue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Issue Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransitionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IssueDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/issues/{issue_id}/resolutions": {
+   "post": {
+    "tags": [
+     "lifecycle"
+    ],
+    "summary": "Submit Resolution",
+    "operationId": "submit_resolution_api_v1_issues__issue_id__resolutions_post",
+    "parameters": [
+     {
+      "name": "issue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Issue Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ResolutionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IssueDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/issues/{issue_id}/resolutions/{resolution_id}/decision": {
+   "post": {
+    "tags": [
+     "lifecycle"
+    ],
+    "summary": "Decide",
+    "operationId": "decide_api_v1_issues__issue_id__resolutions__resolution_id__decision_post",
+    "parameters": [
+     {
+      "name": "issue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Issue Id"
+      }
+     },
+     {
+      "name": "resolution_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Resolution Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecisionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IssueDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/issues/{issue_id}/notes": {
+   "post": {
+    "tags": [
+     "lifecycle"
+    ],
+    "summary": "Add Note",
+    "operationId": "add_note_api_v1_issues__issue_id__notes_post",
+    "parameters": [
+     {
+      "name": "issue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Issue Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NoteIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IssueDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/sweep": {
+   "post": {
+    "tags": [
+     "lifecycle"
+    ],
+    "summary": "Sweep",
+    "description": "Close issues whose watch period passed (also runs automatically on reads).",
+    "operationId": "sweep_api_v1_admin_sweep_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SweepOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/moderation/queue": {
+   "get": {
+    "tags": [
+     "moderation"
+    ],
+    "summary": "Get Queue",
+    "operationId": "get_queue_api_v1_moderation_queue_get",
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(all|held|appeals)$",
+       "default": "all",
+       "title": "Kind"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/QueueOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/moderation/reports/{report_id}": {
+   "post": {
+    "tags": [
+     "moderation"
+    ],
+    "summary": "Moderate",
+    "operationId": "moderate_api_v1_moderation_reports__report_id__post",
+    "parameters": [
+     {
+      "name": "report_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Report Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ModerateIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/reports/{report_id}/appeal": {
+   "post": {
+    "tags": [
+     "moderation"
+    ],
+    "summary": "Appeal",
+    "operationId": "appeal_api_v1_reports__report_id__appeal_post",
+    "parameters": [
+     {
+      "name": "report_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Report Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AppealIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/moderation/reports/{report_id}/appeal": {
+   "post": {
+    "tags": [
+     "moderation"
+    ],
+    "summary": "Decide Appeal",
+    "operationId": "decide_appeal_api_v1_moderation_reports__report_id__appeal_post",
+    "parameters": [
+     {
+      "name": "report_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Report Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AppealDecisionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/moderation/notes/{note_id}": {
+   "post": {
+    "tags": [
+     "moderation"
+    ],
+    "summary": "Moderate Note",
+    "operationId": "moderate_note_api_v1_moderation_notes__note_id__post",
+    "parameters": [
+     {
+      "name": "note_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Note Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NoteModerateIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/users": {
+   "get": {
+    "tags": [
+     "moderation"
+    ],
+    "summary": "List Users",
+    "description": "Real accounts only; suspended synthetic demo residents are left out.",
+    "operationId": "list_users_api_v1_admin_users_get",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 80
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/UserRow"
+         },
+         "title": "Response List Users Api V1 Admin Users Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
   "schemas": {
+   "ActionOut": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "reason_required": {
+      "type": "boolean",
+      "title": "Reason Required"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "reason_required"
+    ],
+    "title": "ActionOut"
+   },
+   "AppealDecisionIn": {
+    "properties": {
+     "overturn": {
+      "type": "boolean",
+      "title": "Overturn"
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 3,
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "overturn",
+     "note"
+    ],
+    "title": "AppealDecisionIn"
+   },
+   "AppealIn": {
+    "properties": {
+     "reason": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 10,
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reason"
+    ],
+    "title": "AppealIn"
+   },
    "AreaIn": {
     "properties": {
      "slug": {
@@ -1374,6 +1997,36 @@
     ],
     "title": "CategoryUpdateIn"
    },
+   "DecisionIn": {
+    "properties": {
+     "outcome": {
+      "type": "string",
+      "enum": [
+       "verified",
+       "needs_more_evidence",
+       "partially_resolved"
+      ],
+      "title": "Outcome"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "outcome"
+    ],
+    "title": "DecisionIn"
+   },
    "EvidenceOut": {
     "properties": {
      "id": {
@@ -1449,6 +2102,55 @@
      "weight"
     ],
     "title": "HazardFlag"
+   },
+   "HeldNote": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "issue_id": {
+      "type": "integer",
+      "title": "Issue Id"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text"
+     },
+     "pii_flags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Pii Flags"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "issue_id",
+     "kind",
+     "text",
+     "pii_flags",
+     "created_at"
+    ],
+    "title": "HeldNote"
    },
    "IssueDetail": {
     "properties": {
@@ -1586,6 +2288,38 @@
       "type": "array",
       "title": "Links"
      },
+     "watch_until": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Watch Until"
+     },
+     "resolution": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ResolutionOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "notes": {
+      "items": {
+       "$ref": "#/components/schemas/NoteOut"
+      },
+      "type": "array",
+      "title": "Notes"
+     },
+     "permissions": {
+      "$ref": "#/components/schemas/StaffPermissions"
+     },
      "reports": {
       "items": {
        "$ref": "#/components/schemas/ReportPublic"
@@ -1629,6 +2363,10 @@
      "priority_parts",
      "priority_hints",
      "links",
+     "watch_until",
+     "resolution",
+     "notes",
+     "permissions",
      "reports",
      "timeline"
     ],
@@ -1975,6 +2713,48 @@
     "title": "MeOut",
     "description": "The signed-in user's own view. Email is shown only to its owner."
    },
+   "ModerateIn": {
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "approve",
+       "hold",
+       "reject"
+      ],
+      "title": "Action"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "action"
+    ],
+    "title": "ModerateIn"
+   },
    "MyReportOut": {
     "properties": {
      "id": {
@@ -2009,6 +2789,32 @@
       "type": "string",
       "title": "Moderation State"
      },
+     "moderation_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Moderation Reason"
+     },
+     "appealed": {
+      "type": "boolean",
+      "title": "Appealed"
+     },
+     "appeal_outcome": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Appeal Outcome"
+     },
      "created_at": {
       "type": "string",
       "format": "date-time",
@@ -2025,6 +2831,9 @@
      "observation_type",
      "description",
      "moderation_state",
+     "moderation_reason",
+     "appealed",
+     "appeal_outcome",
      "created_at"
     ],
     "title": "MyReportOut"
@@ -2165,6 +2974,127 @@
     ],
     "title": "NearbyIssue"
    },
+   "NoteIn": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "worse_at_night",
+       "here_since",
+       "access_blocked",
+       "safety_risk",
+       "smell_or_health",
+       "other"
+      ],
+      "title": "Kind"
+     },
+     "text": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text"
+     },
+     "since": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Since"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "title": "NoteIn"
+   },
+   "NoteModerateIn": {
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "approve",
+       "reject"
+      ],
+      "title": "Action"
+     }
+    },
+    "type": "object",
+    "required": [
+     "action"
+    ],
+    "title": "NoteModerateIn"
+   },
+   "NoteOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text"
+     },
+     "since": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Since"
+     },
+     "moderation_state": {
+      "type": "string",
+      "title": "Moderation State"
+     },
+     "is_mine": {
+      "type": "boolean",
+      "title": "Is Mine"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "text",
+     "since",
+     "moderation_state",
+     "is_mine",
+     "created_at"
+    ],
+    "title": "NoteOut"
+   },
    "ObservationType": {
     "type": "string",
     "enum": [
@@ -2227,6 +3157,138 @@
      "detail"
     ],
     "title": "PriorityPart"
+   },
+   "QueueItem": {
+    "properties": {
+     "report_id": {
+      "type": "integer",
+      "title": "Report Id"
+     },
+     "issue_id": {
+      "type": "integer",
+      "title": "Issue Id"
+     },
+     "issue_ref": {
+      "type": "string",
+      "title": "Issue Ref"
+     },
+     "issue_title": {
+      "type": "string",
+      "title": "Issue Title"
+     },
+     "issue_status": {
+      "type": "string",
+      "title": "Issue Status"
+     },
+     "priority": {
+      "type": "integer",
+      "title": "Priority"
+     },
+     "observation_type": {
+      "type": "string",
+      "title": "Observation Type"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "moderation_state": {
+      "type": "string",
+      "title": "Moderation State"
+     },
+     "pii_flags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Pii Flags"
+     },
+     "synthetic": {
+      "type": "boolean",
+      "title": "Synthetic"
+     },
+     "appeal_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Appeal Reason"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "photos": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceOut"
+      },
+      "type": "array",
+      "title": "Photos"
+     }
+    },
+    "type": "object",
+    "required": [
+     "report_id",
+     "issue_id",
+     "issue_ref",
+     "issue_title",
+     "issue_status",
+     "priority",
+     "observation_type",
+     "description",
+     "moderation_state",
+     "pii_flags",
+     "synthetic",
+     "appeal_reason",
+     "created_at",
+     "photos"
+    ],
+    "title": "QueueItem"
+   },
+   "QueueOut": {
+    "properties": {
+     "reports": {
+      "items": {
+       "$ref": "#/components/schemas/QueueItem"
+      },
+      "type": "array",
+      "title": "Reports"
+     },
+     "notes": {
+      "items": {
+       "$ref": "#/components/schemas/HeldNote"
+      },
+      "type": "array",
+      "title": "Notes"
+     },
+     "reject_reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Reject Reasons"
+     },
+     "hold_reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Hold Reasons"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reports",
+     "notes",
+     "reject_reasons",
+     "hold_reasons"
+    ],
+    "title": "QueueOut"
    },
    "RegisterIn": {
     "properties": {
@@ -2442,6 +3504,108 @@
     ],
     "title": "ReportPublic"
    },
+   "ResolutionIn": {
+    "properties": {
+     "note": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 10,
+      "title": "Note",
+      "description": "What was done."
+     },
+     "evidence_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 4,
+      "title": "Evidence Ids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "note"
+    ],
+    "title": "ResolutionIn"
+   },
+   "ResolutionOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note"
+     },
+     "submitted_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Submitted At"
+     },
+     "challenge_until": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Challenge Until"
+     },
+     "outcome": {
+      "type": "string",
+      "title": "Outcome"
+     },
+     "decided_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided At"
+     },
+     "decision_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decision Reason"
+     },
+     "confirmations": {
+      "type": "integer",
+      "title": "Confirmations"
+     },
+     "submitted_by_me": {
+      "type": "boolean",
+      "title": "Submitted By Me"
+     },
+     "photos": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceOut"
+      },
+      "type": "array",
+      "title": "Photos"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "note",
+     "submitted_at",
+     "challenge_until",
+     "outcome",
+     "decided_at",
+     "decision_reason",
+     "confirmations",
+     "submitted_by_me",
+     "photos"
+    ],
+    "title": "ResolutionOut"
+   },
    "Role": {
     "type": "string",
     "enum": [
@@ -2490,6 +3654,51 @@
      "points"
     ],
     "title": "ScorePart"
+   },
+   "StaffPermissions": {
+    "properties": {
+     "actions": {
+      "items": {
+       "$ref": "#/components/schemas/ActionOut"
+      },
+      "type": "array",
+      "title": "Actions"
+     },
+     "can_submit_resolution": {
+      "type": "boolean",
+      "title": "Can Submit Resolution"
+     },
+     "can_decide_resolution": {
+      "type": "boolean",
+      "title": "Can Decide Resolution"
+     },
+     "can_edit_title": {
+      "type": "boolean",
+      "title": "Can Edit Title"
+     }
+    },
+    "type": "object",
+    "required": [
+     "actions",
+     "can_submit_resolution",
+     "can_decide_resolution",
+     "can_edit_title"
+    ],
+    "title": "StaffPermissions",
+    "description": "What the signed-in viewer may do here. The API re-checks every action."
+   },
+   "SweepOut": {
+    "properties": {
+     "closed": {
+      "type": "integer",
+      "title": "Closed"
+     }
+    },
+    "type": "object",
+    "required": [
+     "closed"
+    ],
+    "title": "SweepOut"
    },
    "TimelineEvent": {
     "properties": {
@@ -2563,6 +3772,93 @@
      "created_at"
     ],
     "title": "TimelineEvent"
+   },
+   "TitleIn": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "maxLength": 140,
+      "minLength": 5,
+      "title": "Title"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 3,
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "reason"
+    ],
+    "title": "TitleIn"
+   },
+   "TransitionIn": {
+    "properties": {
+     "action": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Action"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "action"
+    ],
+    "title": "TransitionIn"
+   },
+   "UserRow": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "role": {
+      "type": "string",
+      "title": "Role"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "email",
+     "display_name",
+     "role",
+     "status",
+     "created_at"
+    ],
+    "title": "UserRow"
    },
    "ValidationError": {
     "properties": {

@@ -8,6 +8,7 @@ from urban_echo.identity.deps import optional_user
 from urban_echo.identity.models import User
 from urban_echo.issues import service
 from urban_echo.issues.schemas import IssueDetail, IssuePage, NearbyIssue
+from urban_echo.lifecycle import service as lifecycle
 
 router = APIRouter(prefix="/issues", tags=["issues"])
 
@@ -38,6 +39,7 @@ def list_issues(
     db: Session = Depends(get_db),
     user: User | None = Depends(optional_user),
 ) -> IssuePage:
+    lifecycle.maybe_sweep(db)
     items, total = service.list_issues(
         db,
         user,
@@ -71,6 +73,7 @@ def nearby(
 def get_issue(
     issue_id: int, db: Session = Depends(get_db), user: User | None = Depends(optional_user)
 ) -> IssueDetail:
+    lifecycle.maybe_sweep(db)
     detail = service.get_detail(db, user, issue_id)
     if detail is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Issue not found.")

@@ -2,11 +2,13 @@
 
 import enum
 import uuid
+from datetime import datetime
 from typing import Any
 
 from geoalchemy2 import Geometry
 from sqlalchemy import (
     Boolean,
+    DateTime,
     Enum,
     ForeignKey,
     Index,
@@ -76,6 +78,15 @@ class Report(TimestampMixin, Base):
     idempotency_key: Mapped[uuid.UUID] = mapped_column(nullable=False)
     # Matching explanation recorded when the reporter chose an existing issue (M3 expands this).
     link_reason: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    # Moderation decision (U16): a code from the reason taxonomy plus an optional note.
+    moderated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    moderated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    moderation_reason: Mapped[str | None] = mapped_column(String(40))
+    moderation_note: Mapped[str | None] = mapped_column(String(500))
+    # One appeal per rejected report; a different moderator decides it.
+    appeal_reason: Mapped[str | None] = mapped_column(String(500))
+    appealed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    appeal_outcome: Mapped[str | None] = mapped_column(String(10))  # upheld | overturned
     # Written by the scenario generator for the demo; labelled in the UI.
     synthetic: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default=false()
@@ -108,3 +119,7 @@ class Evidence(TimestampMixin, Base):
     # never the coordinates. {"source": "device", "distance_m": 18, "age_days": 0}
     provenance: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     hidden: Mapped[bool] = mapped_column(default=False, nullable=False)
+    # Photos attached to a claimed fix instead of a report.
+    resolution_id: Mapped[int | None] = mapped_column(
+        ForeignKey("resolutions.id", ondelete="SET NULL"), index=True
+    )

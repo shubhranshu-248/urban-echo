@@ -18,10 +18,16 @@ from urban_echo.geo.models import Area
 from urban_echo.identity.models import User
 from urban_echo.issues import service as issues
 from urban_echo.issues.models import OPEN_STATUSES, Issue, IssueEvent, IssueStatus, Visibility
+from urban_echo.lifecycle import service as lifecycle
+from urban_echo.lifecycle.models import Resolution
 from urban_echo.reports import imaging
 from urban_echo.reports.models import Evidence, ModerationState, ObservationType, Report
 from urban_echo.reports.schemas import ReportCreateIn
 from urban_echo.taxonomy.models import Category
+
+# Issues a new observation can join: open ones, and fixed ones still being watched
+# (a "still there" report then reopens them).
+LINKABLE = OPEN_STATUSES | {IssueStatus.WATCHING}
 
 
 class ReportRejectedError(ValueError):
@@ -157,6 +163,8 @@ def create_report(
                 data={"report_id": report.id, "kinds": pii_flags},
             )
         )
+    if not created_issue:
+        lifecycle.on_observation(db, issue, report)
     issue.last_observed_at = func.now()
     issues.refresh(db, issue)
     db.commit()
@@ -197,7 +205,7 @@ def _linkable_issue(db: Session, user: User, body: ReportCreateIn, category: Cat
     issue = db.scalar(
         select(Issue).where(Issue.id == body.issue_id).where(issues.visible_issues(user))
     )
-    if issue is None or issue.status not in OPEN_STATUSES:
+    if issue is None or issue.status not in LINKABLE:
         raise ReportRejectedError("That issue is not open for new observations.")
     if issue.category_id != category.id:
         raise ReportRejectedError("Your category differs from that issue's category.")
@@ -276,6 +284,16 @@ def can_view_evidence(db: Session, user: User | None, evidence: Evidence) -> boo
         return False
     if user is not None and (evidence.uploader_id == user.id or issues.is_staff(user)):
         return True
+    if evidence.resolution_id is not None:
+        res_issue = db.scalar(
+            select(Resolution.issue_id).where(Resolution.id == evidence.resolution_id)
+        )
+        return res_issue is not None and (
+            db.scalar(
+                select(Issue.id).where(Issue.id == res_issue).where(issues.visible_issues(user))
+            )
+            is not None
+        )
     if evidence.report_id is None:
         return False
     report = db.get(Report, evidence.report_id)

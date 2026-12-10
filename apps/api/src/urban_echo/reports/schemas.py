@@ -58,4 +58,7 @@ class MyReportOut(BaseModel):
     observation_type: str
     description: str
     moderation_state: str
+    moderation_reason: str | None
+    appealed: bool
+    appeal_outcome: str | None
     created_at: datetime

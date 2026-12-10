@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { useMe, useMyReports } from '../../api/hooks'
+import { useAppeal, useMe, useMyReports, type MyReport } from '../../api/hooks'
 import { StatusBadge } from '../../components/StatusBadge'
 import { formatDate } from '../../lib/format'
 
@@ -46,9 +47,58 @@ export function ActivityPage() {
               </p>
               <p className="mt-2 line-clamp-2 text-sm">{r.description}</p>
             </Link>
+            {r.moderation_state === 'rejected' && <AppealBox report={r} />}
           </li>
         ))}
       </ul>
     </section>
+  )
+}
+
+function AppealBox({ report }: { report: MyReport }) {
+  const { t } = useTranslation()
+  const appeal = useAppeal()
+  const [reason, setReason] = useState('')
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="mt-2 rounded-md bg-amber-50 p-2 text-sm">
+      <p className="text-amber-600">
+        {t('activity.rejected', {
+          reason: report.moderation_reason ? t(`reasons.${report.moderation_reason}`) : '',
+        })}
+      </p>
+      {report.appeal_outcome ? (
+        <p>{t(`activity.appeal_${report.appeal_outcome}`)}</p>
+      ) : report.appealed || appeal.isSuccess ? (
+        <p>{t('activity.appealPending')}</p>
+      ) : open ? (
+        <form
+          className="mt-1 flex flex-wrap gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            appeal.mutate({ reportId: report.id, reason })
+          }}
+        >
+          <input
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            aria-label={t('activity.appealReason')}
+            placeholder={t('activity.appealReason')}
+            className="min-w-60 flex-1 rounded-md border border-navy-100 bg-white px-2 py-1"
+          />
+          <button
+            type="submit"
+            disabled={reason.trim().length < 10 || appeal.isPending}
+            className="rounded-md bg-navy-900 px-3 py-1 text-white disabled:opacity-50"
+          >
+            {t('activity.appealSend')}
+          </button>
+        </form>
+      ) : (
+        <button type="button" className="underline" onClick={() => setOpen(true)}>
+          {t('activity.appealCta')}
+        </button>
+      )}
+    </div>
   )
 }

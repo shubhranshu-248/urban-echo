@@ -5,6 +5,7 @@ import { RegisterPage } from '../features/auth/RegisterPage'
 import { ExplorePage } from '../features/explore/ExplorePage'
 import { IssuePage } from '../features/issue/IssuePage'
 import { ReportPage } from '../features/report/ReportPage'
+import { WorkspacePage } from '../features/workspace/WorkspacePage'
 import { ComingSoonPage, NotFoundPage } from './misc-pages'
 import { Layout } from './Layout'
 import { RequireAuth } from './RequireAuth'
@@ -28,7 +29,7 @@ export const router = createBrowserRouter([
       { path: 'insights', element: <ComingSoonPage titleKey="nav.insights" /> },
       {
         element: <RequireAuth roles={['moderator', 'partner', 'resolver', 'admin']} />,
-        children: [{ path: 'workspace', element: <ComingSoonPage titleKey="nav.workspace" /> }],
+        children: [{ path: 'workspace', element: <WorkspacePage /> }],
       },
       { path: '*', element: <NotFoundPage /> },
     ],

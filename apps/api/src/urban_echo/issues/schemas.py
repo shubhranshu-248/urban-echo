@@ -3,6 +3,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from urban_echo.lifecycle.schemas import NoteOut, ResolutionOut, StaffPermissions
 from urban_echo.reports.schemas import EvidenceOut
 
 
@@ -101,6 +102,10 @@ class IssueDetail(IssueSummary):
     priority_parts: list[PriorityPart]
     priority_hints: list[str]
     links: list[IssueLinkOut]
+    watch_until: datetime | None
+    resolution: ResolutionOut | None
+    notes: list[NoteOut]
+    permissions: StaffPermissions
     reports: list[ReportPublic]
     timeline: list[TimelineEvent]
 

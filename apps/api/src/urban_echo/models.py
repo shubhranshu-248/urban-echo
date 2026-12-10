@@ -7,6 +7,7 @@ from urban_echo.core.ratelimit import RateLimitBucket
 from urban_echo.geo.models import Area, Place
 from urban_echo.identity.models import User, UserSession
 from urban_echo.issues.models import Issue, IssueEvent, PrioritySnapshot
+from urban_echo.lifecycle.models import IssueNote, Resolution
 from urban_echo.reports.models import Evidence, Report
 from urban_echo.taxonomy.models import Category
 
@@ -19,6 +20,8 @@ __all__ = [
     "Issue",
     "IssueEvent",
     "IssueLink",
+    "IssueNote",
+    "Resolution",
     "MatchCandidate",
     "Place",
     "PrioritySnapshot",

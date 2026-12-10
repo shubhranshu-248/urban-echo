@@ -32,7 +32,10 @@ from urban_echo.issues.schemas import (
     ScorePart,
     TimelineEvent,
 )
-from urban_echo.reports.models import Evidence, ModerationState, Report
+from urban_echo.lifecycle import state_machine as sm
+from urban_echo.lifecycle.models import IssueNote, Resolution
+from urban_echo.lifecycle.schemas import ActionOut, NoteOut, ResolutionOut, StaffPermissions
+from urban_echo.reports.models import Evidence, ModerationState, ObservationType, Report
 from urban_echo.reports.schemas import EvidenceOut
 from urban_echo.taxonomy.models import Category
 
@@ -243,6 +246,10 @@ def get_detail(db: Session, user: User | None, issue_id: int) -> IssueDetail | N
         priority_parts=[PriorityPart(**p.as_dict()) for p in sc.priority_parts],
         priority_hints=sc.hints,
         links=_links(db, user, issue.id),
+        watch_until=issue.watch_until,
+        resolution=_resolution(db, user, issue.id),
+        notes=_notes(db, user, issue.id),
+        permissions=_permissions(user, issue),
         reports=out_reports,
         timeline=[
             TimelineEvent(
@@ -258,6 +265,88 @@ def get_detail(db: Session, user: User | None, issue_id: int) -> IssueDetail | N
         ],
     )
     return detail
+
+
+def _resolution(db: Session, user: User | None, issue_id: int) -> ResolutionOut | None:
+    res = db.scalar(
+        select(Resolution)
+        .where(Resolution.issue_id == issue_id)
+        .order_by(Resolution.id.desc())
+        .limit(1)
+    )
+    if res is None:
+        return None
+    photos = db.scalars(
+        select(Evidence).where(Evidence.resolution_id == res.id, Evidence.hidden.is_(False))
+    )
+    confirmations = (
+        db.scalar(
+            select(func.count(func.distinct(Report.reporter_id))).where(
+                Report.issue_id == issue_id,
+                Report.observation_type == ObservationType.LOOKS_FIXED,
+                Report.created_at >= res.created_at,
+                Report.reporter_id != res.submitted_by,
+                Report.moderation_state != ModerationState.REJECTED,
+            )
+        )
+        or 0
+    )
+    return ResolutionOut(
+        id=res.id,
+        note=res.note,
+        submitted_at=res.created_at,
+        challenge_until=res.challenge_until,
+        outcome=res.outcome,
+        decided_at=res.decided_at,
+        decision_reason=res.decision_reason,
+        confirmations=confirmations,
+        submitted_by_me=user is not None and user.id == res.submitted_by,
+        photos=[evidence_out(e) for e in photos],
+    )
+
+
+def _notes(db: Session, user: User | None, issue_id: int) -> list[NoteOut]:
+    staff = is_staff(user)
+    out = []
+    for n in db.scalars(
+        select(IssueNote).where(IssueNote.issue_id == issue_id).order_by(IssueNote.created_at)
+    ):
+        mine = user is not None and n.author_id == user.id
+        if n.moderation_state in ("held", "rejected") and not (staff or mine):
+            continue
+        out.append(
+            NoteOut(
+                id=n.id,
+                kind=n.kind,
+                text=n.text,
+                since=n.since,
+                moderation_state=n.moderation_state,
+                is_mine=mine,
+                created_at=n.created_at,
+            )
+        )
+    return out
+
+
+def _permissions(user: User | None, issue: Issue) -> StaffPermissions:
+    if user is None:
+        return StaffPermissions(
+            actions=[],
+            can_submit_resolution=False,
+            can_decide_resolution=False,
+            can_edit_title=False,
+        )
+    submit = sm.BY_NAME["submit_resolution"]
+    verify = sm.BY_NAME["verify"]
+    return StaffPermissions(
+        actions=[
+            ActionOut(name=t.name, reason_required=t.reason_required)
+            for t in sm.available(issue, user)
+        ],
+        can_submit_resolution=issue.status in submit.sources and sm.can_act(submit, user),
+        can_decide_resolution=issue.status in verify.sources and sm.can_act(verify, user),
+        can_edit_title=user.role in (Role.MODERATOR, Role.ADMIN),
+    )
 
 
 def _links(db: Session, user: User | None, issue_id: int) -> list[IssueLinkOut]:

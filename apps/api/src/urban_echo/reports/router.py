@@ -104,6 +104,9 @@ def my_reports(
             observation_type=r.observation_type.value,
             description=r.description,
             moderation_state=r.moderation_state.value,
+            moderation_reason=r.moderation_reason,
+            appealed=r.appealed_at is not None,
+            appeal_outcome=r.appeal_outcome,
             created_at=r.created_at,
         )
         for r, i in service.my_reports(db, user)

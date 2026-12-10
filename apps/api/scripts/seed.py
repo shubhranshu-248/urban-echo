@@ -2,8 +2,8 @@
 
 Usage:
     uv run python scripts/seed.py
-Optional env vars create a first admin account:
-    UE_SEED_ADMIN_EMAIL, UE_SEED_ADMIN_PASSWORD
+Optional: UE_SEED_ADMIN_EMAIL promotes that existing account to admin, or creates it
+when UE_SEED_ADMIN_PASSWORD is also set.
 """
 
 import json
@@ -193,10 +193,13 @@ def main() -> None:
         seed_places(db)
         email = os.environ.get("UE_SEED_ADMIN_EMAIL")
         password = os.environ.get("UE_SEED_ADMIN_PASSWORD")
-        if email and password:
+        if email:
             email = email.strip().lower()
             admin = db.scalar(select(User).where(User.email == email))
-            if admin is None:
+            if admin is not None:
+                # An existing account (e.g. the owner's own) is promoted; no password needed.
+                admin.role = Role.ADMIN
+            elif password:
                 db.add(
                     User(
                         email=email,
@@ -205,8 +208,6 @@ def main() -> None:
                         role=Role.ADMIN,
                     )
                 )
-            else:
-                admin.role = Role.ADMIN
         db.commit()
     print(
         f"Seeded {len(CATEGORIES)} categories, the Nagpur demo area, {len(DEMO_PLACES)} places"

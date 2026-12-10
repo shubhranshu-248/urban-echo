@@ -227,7 +227,11 @@ export interface paths {
     delete?: never
     options?: never
     head?: never
-    patch?: never
+    /**
+     * Edit Title
+     * @description Auto titles are generic; moderators make them specific (e.g. name the landmark).
+     */
+    patch: operations['edit_title_api_v1_issues__issue_id__patch']
     trace?: never
   }
   '/api/v1/reports': {
@@ -320,10 +324,225 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/issues/{issue_id}/transitions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Transition
+     * @description Move an issue along the lifecycle. The state machine checks role and reason.
+     */
+    post: operations['transition_api_v1_issues__issue_id__transitions_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/issues/{issue_id}/resolutions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Submit Resolution */
+    post: operations['submit_resolution_api_v1_issues__issue_id__resolutions_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/issues/{issue_id}/resolutions/{resolution_id}/decision': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Decide */
+    post: operations['decide_api_v1_issues__issue_id__resolutions__resolution_id__decision_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/issues/{issue_id}/notes': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Add Note */
+    post: operations['add_note_api_v1_issues__issue_id__notes_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/admin/sweep': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Sweep
+     * @description Close issues whose watch period passed (also runs automatically on reads).
+     */
+    post: operations['sweep_api_v1_admin_sweep_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/moderation/queue': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get Queue */
+    get: operations['get_queue_api_v1_moderation_queue_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/moderation/reports/{report_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Moderate */
+    post: operations['moderate_api_v1_moderation_reports__report_id__post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/reports/{report_id}/appeal': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Appeal */
+    post: operations['appeal_api_v1_reports__report_id__appeal_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/moderation/reports/{report_id}/appeal': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Decide Appeal */
+    post: operations['decide_appeal_api_v1_moderation_reports__report_id__appeal_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/moderation/notes/{note_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Moderate Note */
+    post: operations['moderate_note_api_v1_moderation_notes__note_id__post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/admin/users': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Users
+     * @description Real accounts only; suspended synthetic demo residents are left out.
+     */
+    get: operations['list_users_api_v1_admin_users_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    /** ActionOut */
+    ActionOut: {
+      /** Name */
+      name: string
+      /** Reason Required */
+      reason_required: boolean
+    }
+    /** AppealDecisionIn */
+    AppealDecisionIn: {
+      /** Overturn */
+      overturn: boolean
+      /** Note */
+      note: string
+    }
+    /** AppealIn */
+    AppealIn: {
+      /** Reason */
+      reason: string
+    }
     /** AreaIn */
     AreaIn: {
       /** Slug */
@@ -515,6 +734,16 @@ export interface components {
       /** Reason */
       reason: string
     }
+    /** DecisionIn */
+    DecisionIn: {
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome: 'verified' | 'needs_more_evidence' | 'partially_resolved'
+      /** Reason */
+      reason?: string | null
+    }
     /** EvidenceOut */
     EvidenceOut: {
       /**
@@ -546,6 +775,24 @@ export interface components {
       label: string
       /** Weight */
       weight: number
+    }
+    /** HeldNote */
+    HeldNote: {
+      /** Id */
+      id: number
+      /** Issue Id */
+      issue_id: number
+      /** Kind */
+      kind: string
+      /** Text */
+      text: string | null
+      /** Pii Flags */
+      pii_flags: string[]
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
     }
     /** IssueDetail */
     IssueDetail: {
@@ -609,6 +856,12 @@ export interface components {
       priority_hints: string[]
       /** Links */
       links: components['schemas']['IssueLinkOut'][]
+      /** Watch Until */
+      watch_until: string | null
+      resolution: components['schemas']['ResolutionOut'] | null
+      /** Notes */
+      notes: components['schemas']['NoteOut'][]
+      permissions: components['schemas']['StaffPermissions']
       /** Reports */
       reports: components['schemas']['ReportPublic'][]
       /** Timeline */
@@ -752,6 +1005,18 @@ export interface components {
       display_name: string
       role: components['schemas']['Role']
     }
+    /** ModerateIn */
+    ModerateIn: {
+      /**
+       * Action
+       * @enum {string}
+       */
+      action: 'approve' | 'hold' | 'reject'
+      /** Reason */
+      reason?: string | null
+      /** Note */
+      note?: string | null
+    }
     /** MyReportOut */
     MyReportOut: {
       /** Id */
@@ -770,6 +1035,12 @@ export interface components {
       description: string
       /** Moderation State */
       moderation_state: string
+      /** Moderation Reason */
+      moderation_reason: string | null
+      /** Appealed */
+      appealed: boolean
+      /** Appeal Outcome */
+      appeal_outcome: string | null
       /**
        * Created At
        * Format: date-time
@@ -835,6 +1106,46 @@ export interface components {
       /** Match Reasons */
       match_reasons: components['schemas']['MatchReason'][]
     }
+    /** NoteIn */
+    NoteIn: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'worse_at_night' | 'here_since' | 'access_blocked' | 'safety_risk' | 'smell_or_health' | 'other'
+      /** Text */
+      text?: string | null
+      /** Since */
+      since?: string | null
+    }
+    /** NoteModerateIn */
+    NoteModerateIn: {
+      /**
+       * Action
+       * @enum {string}
+       */
+      action: 'approve' | 'reject'
+    }
+    /** NoteOut */
+    NoteOut: {
+      /** Id */
+      id: number
+      /** Kind */
+      kind: string
+      /** Text */
+      text: string | null
+      /** Since */
+      since: string | null
+      /** Moderation State */
+      moderation_state: string
+      /** Is Mine */
+      is_mine: boolean
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+    }
     /**
      * ObservationType
      * @description Upgrade U3: typed observations make community verification structured data.
@@ -862,6 +1173,51 @@ export interface components {
       detail: {
         [key: string]: unknown
       }
+    }
+    /** QueueItem */
+    QueueItem: {
+      /** Report Id */
+      report_id: number
+      /** Issue Id */
+      issue_id: number
+      /** Issue Ref */
+      issue_ref: string
+      /** Issue Title */
+      issue_title: string
+      /** Issue Status */
+      issue_status: string
+      /** Priority */
+      priority: number
+      /** Observation Type */
+      observation_type: string
+      /** Description */
+      description: string
+      /** Moderation State */
+      moderation_state: string
+      /** Pii Flags */
+      pii_flags: string[]
+      /** Synthetic */
+      synthetic: boolean
+      /** Appeal Reason */
+      appeal_reason: string | null
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Photos */
+      photos: components['schemas']['EvidenceOut'][]
+    }
+    /** QueueOut */
+    QueueOut: {
+      /** Reports */
+      reports: components['schemas']['QueueItem'][]
+      /** Notes */
+      notes: components['schemas']['HeldNote'][]
+      /** Reject Reasons */
+      reject_reasons: string[]
+      /** Hold Reasons */
+      hold_reasons: string[]
     }
     /** RegisterIn */
     RegisterIn: {
@@ -946,6 +1302,45 @@ export interface components {
       /** Photos */
       photos: components['schemas']['EvidenceOut'][]
     }
+    /** ResolutionIn */
+    ResolutionIn: {
+      /**
+       * Note
+       * @description What was done.
+       */
+      note: string
+      /** Evidence Ids */
+      evidence_ids?: string[]
+    }
+    /** ResolutionOut */
+    ResolutionOut: {
+      /** Id */
+      id: number
+      /** Note */
+      note: string
+      /**
+       * Submitted At
+       * Format: date-time
+       */
+      submitted_at: string
+      /**
+       * Challenge Until
+       * Format: date-time
+       */
+      challenge_until: string
+      /** Outcome */
+      outcome: string
+      /** Decided At */
+      decided_at: string | null
+      /** Decision Reason */
+      decision_reason: string | null
+      /** Confirmations */
+      confirmations: number
+      /** Submitted By Me */
+      submitted_by_me: boolean
+      /** Photos */
+      photos: components['schemas']['EvidenceOut'][]
+    }
     /**
      * Role
      * @description Report section 5. Every privileged action is checked on the server.
@@ -965,6 +1360,25 @@ export interface components {
       /** Points */
       points: number
     }
+    /**
+     * StaffPermissions
+     * @description What the signed-in viewer may do here. The API re-checks every action.
+     */
+    StaffPermissions: {
+      /** Actions */
+      actions: components['schemas']['ActionOut'][]
+      /** Can Submit Resolution */
+      can_submit_resolution: boolean
+      /** Can Decide Resolution */
+      can_decide_resolution: boolean
+      /** Can Edit Title */
+      can_edit_title: boolean
+    }
+    /** SweepOut */
+    SweepOut: {
+      /** Closed */
+      closed: number
+    }
     /** TimelineEvent */
     TimelineEvent: {
       /** Type */
@@ -981,6 +1395,38 @@ export interface components {
       data: {
         [key: string]: unknown
       }
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+    }
+    /** TitleIn */
+    TitleIn: {
+      /** Title */
+      title: string
+      /** Reason */
+      reason: string
+    }
+    /** TransitionIn */
+    TransitionIn: {
+      /** Action */
+      action: string
+      /** Reason */
+      reason?: string | null
+    }
+    /** UserRow */
+    UserRow: {
+      /** Id */
+      id: string
+      /** Email */
+      email: string
+      /** Display Name */
+      display_name: string
+      /** Role */
+      role: string
+      /** Status */
+      status: string
       /**
        * Created At
        * Format: date-time
@@ -1456,6 +1902,41 @@ export interface operations {
       }
     }
   }
+  edit_title_api_v1_issues__issue_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        issue_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TitleIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['IssueDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   create_report_api_v1_reports_post: {
     parameters: {
       query?: never
@@ -1593,6 +2074,361 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['LinkOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  transition_api_v1_issues__issue_id__transitions_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        issue_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TransitionIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['IssueDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  submit_resolution_api_v1_issues__issue_id__resolutions_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        issue_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ResolutionIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['IssueDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  decide_api_v1_issues__issue_id__resolutions__resolution_id__decision_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        issue_id: number
+        resolution_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DecisionIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['IssueDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  add_note_api_v1_issues__issue_id__notes_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        issue_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NoteIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['IssueDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  sweep_api_v1_admin_sweep_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SweepOut']
+        }
+      }
+    }
+  }
+  get_queue_api_v1_moderation_queue_get: {
+    parameters: {
+      query?: {
+        kind?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['QueueOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  moderate_api_v1_moderation_reports__report_id__post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        report_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ModerateIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  appeal_api_v1_reports__report_id__appeal_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        report_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AppealIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  decide_appeal_api_v1_moderation_reports__report_id__appeal_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        report_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AppealDecisionIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  moderate_note_api_v1_moderation_notes__note_id__post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        note_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NoteModerateIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_users_api_v1_admin_users_get: {
+    parameters: {
+      query?: {
+        q?: string | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UserRow'][]
         }
       }
       /** @description Validation Error */

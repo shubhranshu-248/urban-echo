@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { ApiError } from '../../api/client'
 import { useCategories, useIssue, type IssueDetail } from '../../api/hooks'
 import { PriorityBreakdown } from '../../components/PriorityBreakdown'
+import { NotesSection, ResolutionCard, StaffPanel, WatchBanner } from './IssueLifecycle'
 import { ScoreBar } from '../../components/ScoreBar'
 import { EvidenceLevels, IssueChips, StatusBadge } from '../../components/StatusBadge'
 import { formatDate, relativeTime } from '../../lib/format'
@@ -64,11 +65,17 @@ export function IssuePage() {
         <EvidenceLevels levels={d.evidence_levels} />
       </div>
       {d.approximate_location && <p className="mt-2 text-xs text-navy-700">{t('issue.approximate')}</p>}
+      <div className="mt-3">
+        <WatchBanner issue={d} />
+      </div>
 
       <div className="mt-6 grid gap-6 md:grid-cols-[3fr_2fr]">
         <div className="space-y-6">
+          <StaffPanel issue={d} />
+          <ResolutionCard issue={d} />
           {d.links.length > 0 && <Links issue={d} />}
           <Reports issue={d} />
+          <NotesSection issue={d} />
           <Timeline issue={d} />
         </div>
         <aside className="space-y-5 rounded-xl border border-navy-100 bg-white p-5" aria-labelledby="scores">

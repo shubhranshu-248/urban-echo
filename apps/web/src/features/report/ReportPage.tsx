@@ -31,6 +31,9 @@ export function ReportPage() {
   const { t } = useTranslation()
   const [params] = useSearchParams()
   const presetIssue = Number(params.get('issue')) || null
+  const presetObs = (FOLLOW_UPS as readonly string[]).includes(params.get('obs') ?? '')
+    ? (params.get('obs') as (typeof FOLLOW_UPS)[number])
+    : 'still_present'
 
   const [restored] = useState(() => (presetIssue ? null : loadDraft()))
   const [draft, setDraft] = useState<ReportDraft>(() =>
@@ -55,11 +58,11 @@ export function ReportPage() {
         categoryId: i.category_id,
         point: i.point,
         linked: { id: i.id, ref: i.ref, title: i.title, reason: { source: 'issue_page' } },
-        observationType: 'still_present',
+        observationType: presetObs,
       })
       setStep(3)
     })
-  }, [presetIssue])
+  }, [presetIssue, presetObs])
 
   if (done)
     return (

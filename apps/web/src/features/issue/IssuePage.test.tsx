@@ -30,6 +30,25 @@ const detail = issue({
     { key: 'age', value: 5, weight: 0.1, points: 0.5, detail: { days: 3 } },
   ],
   priority_hints: ['neighbours_confirm'],
+  watch_until: null,
+  resolution: null,
+  notes: [
+    {
+      id: 1,
+      kind: 'worse_at_night',
+      text: null,
+      since: null,
+      moderation_state: 'unreviewed',
+      is_mine: false,
+      created_at: '2026-12-01T10:00:00Z',
+    },
+  ],
+  permissions: {
+    actions: [],
+    can_submit_resolution: false,
+    can_decide_resolution: false,
+    can_edit_title: false,
+  },
   links: [
     {
       type: 'recurrence',
@@ -94,6 +113,8 @@ it('explains scores, shows reports with labels and the timeline', async () => {
   expect(screen.getByRole('link', { name: 'UE-00003: Old streetlight' })).toHaveAttribute('href', '/issues/3')
   expect(screen.getByText('↻ Came back ×1')).toBeInTheDocument()
   expect(screen.getByText('Synthetic demo data')).toBeInTheDocument()
+  expect(screen.getByText('Worse at night')).toBeInTheDocument()
+  expect(screen.queryByText('Staff actions')).toBeNull()
   expect(screen.getByRole('link', { name: 'I see this too' })).toHaveAttribute('href', '/report?issue=7')
 })
 
@@ -104,4 +125,45 @@ it('shows a not-found message for hidden issues', async () => {
   })
   renderAt('/issues/9', [{ path: '/issues/:id', element: <IssuePage /> }])
   expect(await screen.findByText(/does not exist or is not public/)).toBeInTheDocument()
+})
+
+it('shows staff actions and a claimed fix with resident verification buttons', async () => {
+  mockApi({
+    '/categories': [CATEGORY],
+    '/me': { id: 'u1', email: 'm@x.org', display_name: 'Mod', role: 'moderator' },
+    '/issues/7': {
+      ...detail,
+      status: 'resolution_submitted',
+      resolution: {
+        id: 3,
+        note: 'Bulb replaced on the pole.',
+        submitted_at: '2026-12-09T10:00:00Z',
+        challenge_until: '2099-01-01T10:00:00Z',
+        outcome: 'pending',
+        decided_at: null,
+        decision_reason: null,
+        confirmations: 1,
+        submitted_by_me: false,
+        photos: [],
+      },
+      permissions: {
+        actions: [{ name: 'reject', reason_required: true }],
+        can_submit_resolution: false,
+        can_decide_resolution: true,
+        can_edit_title: true,
+      },
+    },
+  })
+  renderAt('/issues/7', [{ path: '/issues/:id', element: <IssuePage /> }])
+
+  expect(await screen.findByText('Staff actions')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Reject issue' })).toBeDisabled() // needs a reason
+  expect(screen.getByRole('heading', { name: 'Verify the fix' })).toBeInTheDocument()
+  expect(screen.getByText('Bulb replaced on the pole.')).toBeInTheDocument()
+  expect(screen.getByText('Waiting for verification')).toBeInTheDocument()
+  expect(screen.getByText('1 resident says it looks fixed')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'It looks fixed' })).toHaveAttribute(
+    'href',
+    '/report?issue=7&obs=looks_fixed',
+  )
 })
