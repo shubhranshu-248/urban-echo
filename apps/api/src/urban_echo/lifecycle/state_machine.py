@@ -136,4 +136,7 @@ def apply(
             data={"action": name, **(data or {})},
         )
     )
+    from urban_echo.engage import service as engage  # noqa: PLC0415 (import cycle)
+
+    engage.on_status_change(db, issue, name, actor.id if actor else None, reason)
     return t

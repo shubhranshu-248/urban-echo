@@ -14,6 +14,7 @@ from urban_echo.core import pii
 from urban_echo.core.config import get_settings
 from urban_echo.core.geo import distance_m, make_point, snap_point
 from urban_echo.core.storage import get_storage
+from urban_echo.engage import service as engage
 from urban_echo.geo.models import Area
 from urban_echo.identity.models import User
 from urban_echo.issues import service as issues
@@ -165,6 +166,15 @@ def create_report(
         )
     if not created_issue:
         lifecycle.on_observation(db, issue, report)
+    # Reporters follow what they report; followers and nearby watchers hear about it.
+    if not synthetic:
+        engage.follow(db, user.id, issue.id)
+        if created_issue:
+            engage.notify_zones(db, issue, user.id)
+        elif not held:
+            engage.notify_followers(
+                db, issue, "new_observation", user.id, {"observation": body.observation_type.value}
+            )
     issue.last_observed_at = func.now()
     issues.refresh(db, issue)
     db.commit()

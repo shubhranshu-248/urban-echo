@@ -4,6 +4,7 @@ from urban_echo.connect.models import IssueLink, MatchCandidate
 from urban_echo.core.audit import AuditEvent
 from urban_echo.core.db import Base
 from urban_echo.core.ratelimit import RateLimitBucket
+from urban_echo.engage.models import Follow, Notification, WatchZone
 from urban_echo.geo.models import Area, Place
 from urban_echo.identity.models import User, UserSession
 from urban_echo.issues.models import Issue, IssueEvent, PrioritySnapshot
@@ -17,6 +18,9 @@ __all__ = [
     "Base",
     "Category",
     "Evidence",
+    "Follow",
+    "Notification",
+    "WatchZone",
     "Issue",
     "IssueEvent",
     "IssueLink",

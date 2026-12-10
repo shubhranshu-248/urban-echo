@@ -389,3 +389,99 @@ export function useActivityFeed(limit = 12) {
     meta: { persist: true },
   })
 }
+
+// ---- Following, places and the inbox ---------------------------------------------------
+
+export type InboxItem = components['schemas']['NotificationOut']
+export type Inbox = components['schemas']['InboxOut']
+export type Zone = components['schemas']['ZoneOut']
+export type ZoneIn = components['schemas']['ZoneIn']
+
+/** Follow or unfollow, updating the page at once and rolling back if the server says no. */
+export function useFollow(id: number) {
+  const qc = useQueryClient()
+  const viewer = useViewer()
+  const key = ['issue', id, viewer]
+  return useMutation({
+    mutationFn: (follow: boolean) =>
+      api<{ following: boolean; followers: number }>(`/issues/${id}/follow`, {
+        method: follow ? 'PUT' : 'DELETE',
+      }),
+    onMutate: async (follow) => {
+      await qc.cancelQueries({ queryKey: key })
+      const before = qc.getQueryData<IssueDetail>(key)
+      if (before)
+        qc.setQueryData<IssueDetail>(key, {
+          ...before,
+          following: follow,
+          followers: Math.max(0, before.followers + (follow ? 1 : -1)),
+        })
+      return { before }
+    },
+    onError: (_e, _v, ctx) => ctx?.before && qc.setQueryData(key, ctx.before),
+    onSuccess: (state) => {
+      const now = qc.getQueryData<IssueDetail>(key)
+      if (now) qc.setQueryData<IssueDetail>(key, { ...now, ...state })
+      void qc.invalidateQueries({ queryKey: ['following'] })
+    },
+  })
+}
+
+export function useFollowing() {
+  return useQuery({
+    queryKey: ['following'],
+    queryFn: () => api<{ items: IssueSummary[] }>('/me/following'),
+  })
+}
+
+export function useUnread(enabled: boolean) {
+  return useQuery({
+    queryKey: ['inbox', 'unread'],
+    queryFn: () => api<number>('/me/inbox/unread'),
+    enabled,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  })
+}
+
+export function useInbox() {
+  return useQuery({ queryKey: ['inbox', 'list'], queryFn: () => api<Inbox>('/me/inbox') })
+}
+
+export function useMarkRead() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (ids?: number[]) =>
+      api<number>('/me/inbox/read', { method: 'POST', body: JSON.stringify({ ids: ids ?? null }) }),
+    onMutate: (ids) => {
+      const list = qc.getQueryData<Inbox>(['inbox', 'list'])
+      if (list) {
+        const items = list.items.map((n) => (!ids || ids.includes(n.id) ? { ...n, read: true } : n))
+        qc.setQueryData<Inbox>(['inbox', 'list'], { items, unread: items.filter((n) => !n.read).length })
+        qc.setQueryData(['inbox', 'unread'], items.filter((n) => !n.read).length)
+      }
+    },
+    onSettled: () => void qc.invalidateQueries({ queryKey: ['inbox'] }),
+  })
+}
+
+export function useZones() {
+  return useQuery({ queryKey: ['zones'], queryFn: () => api<Zone[]>('/me/zones') })
+}
+
+export function useAddZone() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: ZoneIn) => api<Zone>('/me/zones', { method: 'POST', body: JSON.stringify(body) }),
+    onSuccess: (zone) => qc.setQueryData<Zone[]>(['zones'], (old) => [...(old ?? []), zone]),
+  })
+}
+
+export function useDeleteZone() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api<void>(`/me/zones/${id}`, { method: 'DELETE' }),
+    onMutate: (id) => qc.setQueryData<Zone[]>(['zones'], (old) => old?.filter((z) => z.id !== id)),
+    onSettled: () => void qc.invalidateQueries({ queryKey: ['zones'] }),
+  })
+}

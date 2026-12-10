@@ -10,7 +10,16 @@ type Point = { lat: number; lng: number }
  * Tap the map to drop a pin, drag to adjust, or use device location (with permission).
  * GPS is often inaccurate on low-end phones, so the pin is always adjustable (report 11).
  */
-export function PinPicker({ value, onChange }: { value: Point | null; onChange: (p: Point) => void }) {
+export function PinPicker({
+  value,
+  onChange,
+  radiusM,
+}: {
+  value: Point | null
+  onChange: (p: Point) => void
+  /** When set, a shaded circle of this radius is drawn around the pin (watch zones). */
+  radiusM?: number
+}) {
   const { t } = useTranslation()
   const ref = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MLMap | null>(null)
@@ -39,7 +48,12 @@ export function PinPicker({ value, onChange }: { value: Point | null; onChange: 
 
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !value) return
+    if (!map) return
+    if (!value) {
+      markerRef.current?.remove()
+      markerRef.current = null
+      return
+    }
     if (!markerRef.current) {
       markerRef.current = new Marker({ color: '#b45309', draggable: true })
         .setLngLat([value.lng, value.lat])
@@ -50,6 +64,31 @@ export function PinPicker({ value, onChange }: { value: Point | null; onChange: 
       })
     } else markerRef.current.setLngLat([value.lng, value.lat])
   }, [value])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !radiusM) return
+    const data = value ? circle(value, radiusM) : EMPTY
+    const draw = () => {
+      const src = map.getSource('zone') as { setData?: (d: unknown) => void } | undefined
+      if (src?.setData) return src.setData(data)
+      map.addSource('zone', { type: 'geojson', data })
+      map.addLayer({
+        id: 'zone-fill',
+        type: 'fill',
+        source: 'zone',
+        paint: { 'fill-color': '#0d9488', 'fill-opacity': 0.12 },
+      })
+      map.addLayer({
+        id: 'zone-line',
+        type: 'line',
+        source: 'zone',
+        paint: { 'line-color': '#0d9488', 'line-width': 2 },
+      })
+    }
+    if (map.isStyleLoaded()) draw()
+    else map.once('load', draw)
+  }, [value, radiusM])
 
   function locate() {
     if (!navigator.geolocation) return setGeoError(t('report.geoUnavailable'))
@@ -99,3 +138,20 @@ export function PinPicker({ value, onChange }: { value: Point | null; onChange: 
 }
 
 const round = (n: number) => Math.round(n * 1e6) / 1e6
+
+const EMPTY = { type: 'FeatureCollection' as const, features: [] }
+
+/** A 64-point polygon approximating a circle; accurate enough at city scale. */
+function circle(c: Point, radiusM: number) {
+  const dLat = radiusM / 111_320
+  const dLng = radiusM / (111_320 * Math.cos((c.lat * Math.PI) / 180))
+  const ring = Array.from({ length: 65 }, (_, i) => {
+    const a = (i / 64) * 2 * Math.PI
+    return [c.lng + dLng * Math.cos(a), c.lat + dLat * Math.sin(a)]
+  })
+  return {
+    type: 'Feature' as const,
+    properties: {},
+    geometry: { type: 'Polygon' as const, coordinates: [ring] },
+  }
+}

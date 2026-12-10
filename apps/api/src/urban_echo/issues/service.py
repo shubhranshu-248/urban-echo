@@ -198,6 +198,8 @@ def evidence_out(e: Evidence) -> EvidenceOut:
 
 
 def get_detail(db: Session, user: User | None, issue_id: int) -> IssueDetail | None:
+    from urban_echo.engage import service as engage  # noqa: PLC0415 (import cycle)
+
     row = db.execute(
         _summary_query()
         .add_columns(Area.name.label("area_name"))
@@ -255,6 +257,7 @@ def get_detail(db: Session, user: User | None, issue_id: int) -> IssueDetail | N
         .order_by(IssueEvent.created_at, IssueEvent.id)
     )
     explain = issue.explain or explain_of(_scores(db, issue))
+    following, followers = engage.follow_state(db, user.id if user else None, issue.id)
     detail: IssueDetail = _summary(
         row,
         IssueDetail,
@@ -269,6 +272,8 @@ def get_detail(db: Session, user: User | None, issue_id: int) -> IssueDetail | N
         resolution=_resolution(db, user, issue.id),
         notes=_notes(db, user, issue.id),
         permissions=_permissions(user, issue),
+        following=following,
+        followers=followers,
         reports=out_reports,
         timeline=[
             TimelineEvent(

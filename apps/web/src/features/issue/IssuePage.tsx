@@ -3,7 +3,9 @@ import { Link, useParams } from 'react-router'
 import { ApiError } from '../../api/client'
 import {
   useCategories,
+  useFollow,
   useIssue,
+  useMe,
   useIssueSummary,
   type IssueDetail,
   type IssueSummary,
@@ -58,6 +60,7 @@ export function IssuePage() {
         </div>
         <div className="flex flex-col items-end gap-2">
           <StatusBadge status={d.status} />
+          <FollowButton issue={d} />
           <Link to={`/issues/${d.id}/dossier`} className="text-sm underline">
             {t('dossier.open')}
           </Link>
@@ -281,5 +284,36 @@ function IssueSkeleton({ summary }: { summary?: IssueSummary }) {
         <div className="h-64 animate-pulse rounded-xl bg-navy-50" />
       </div>
     </article>
+  )
+}
+
+function FollowButton({ issue }: { issue: IssueDetail }) {
+  const { t } = useTranslation()
+  const me = useMe()
+  const follow = useFollow(issue.id)
+  const count = t('follow.followers', { count: issue.followers })
+  if (!me.data)
+    return (
+      <Link to="/login" className="text-sm text-navy-700 underline" title={count}>
+        {t('follow.signIn')}
+      </Link>
+    )
+  return (
+    <span className="flex items-center gap-2 text-xs text-navy-700">
+      <span>{count}</span>
+      <button
+        type="button"
+        aria-pressed={issue.following}
+        title={t('follow.hint')}
+        onClick={() => follow.mutate(!issue.following)}
+        className={`rounded-md border px-3 py-1.5 text-sm font-medium ${
+          issue.following
+            ? 'border-teal-600 bg-teal-50 text-teal-600'
+            : 'border-navy-100 bg-white text-navy-900 hover:bg-navy-50'
+        }`}
+      >
+        {issue.following ? `✓ ${t('follow.following')}` : t('follow.follow')}
+      </button>
+    </span>
   )
 }

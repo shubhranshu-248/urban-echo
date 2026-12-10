@@ -14,6 +14,8 @@ const pages = {
   report: () => import('../features/report/ReportPage').then((m) => ({ Component: m.ReportPage })),
   activity: () => import('../features/activity/ActivityPage').then((m) => ({ Component: m.ActivityPage })),
   insights: () => import('../features/insights/InsightsPage').then((m) => ({ Component: m.InsightsPage })),
+  inbox: () => import('../features/inbox/InboxPage').then((m) => ({ Component: m.InboxPage })),
+  places: () => import('../features/places/PlacesPage').then((m) => ({ Component: m.PlacesPage })),
   workspace: () =>
     import('../features/workspace/WorkspacePage').then((m) => ({ Component: m.WorkspacePage })),
 }
@@ -37,6 +39,8 @@ export const router = createBrowserRouter([
         children: [
           { path: 'report', lazy: pages.report },
           { path: 'activity', lazy: pages.activity },
+          { path: 'inbox', lazy: pages.inbox },
+          { path: 'places', lazy: pages.places },
         ],
       },
       { path: 'insights', lazy: pages.insights },

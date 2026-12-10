@@ -560,6 +560,127 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/issues/{issue_id}/follow': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Follow */
+    put: operations['follow_api_v1_issues__issue_id__follow_put']
+    post?: never
+    /** Unfollow */
+    delete: operations['unfollow_api_v1_issues__issue_id__follow_delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/following': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Following */
+    get: operations['following_api_v1_me_following_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/zones': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Zones */
+    get: operations['zones_api_v1_me_zones_get']
+    put?: never
+    /** Add Zone */
+    post: operations['add_zone_api_v1_me_zones_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/zones/{zone_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Delete Zone */
+    delete: operations['delete_zone_api_v1_me_zones__zone_id__delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/inbox': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Inbox */
+    get: operations['inbox_api_v1_me_inbox_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/inbox/unread': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Unread */
+    get: operations['unread_api_v1_me_inbox_unread_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/inbox/read': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Read */
+    post: operations['read_api_v1_me_inbox_read_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -841,6 +962,18 @@ export interface components {
         [key: string]: unknown
       }
     }
+    /** FollowState */
+    FollowState: {
+      /** Following */
+      following: boolean
+      /** Followers */
+      followers: number
+    }
+    /** FollowingOut */
+    FollowingOut: {
+      /** Items */
+      items: components['schemas']['IssueSummary'][]
+    }
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -883,6 +1016,13 @@ export interface components {
       issues: number
       /** Top Category */
       top_category: string
+    }
+    /** InboxOut */
+    InboxOut: {
+      /** Items */
+      items: components['schemas']['NotificationOut'][]
+      /** Unread */
+      unread: number
     }
     /** IssueDetail */
     IssueDetail: {
@@ -952,6 +1092,10 @@ export interface components {
       /** Notes */
       notes: components['schemas']['NoteOut'][]
       permissions: components['schemas']['StaffPermissions']
+      /** Following */
+      following: boolean
+      /** Followers */
+      followers: number
       /** Reports */
       reports: components['schemas']['ReportPublic'][]
       /** Timeline */
@@ -1236,6 +1380,30 @@ export interface components {
        */
       created_at: string
     }
+    /** NotificationOut */
+    NotificationOut: {
+      /** Id */
+      id: number
+      /** Kind */
+      kind: string
+      /** Issue Id */
+      issue_id: number
+      /** Ref */
+      ref: string
+      /** Title */
+      title: string
+      /** Data */
+      data: {
+        [key: string]: unknown
+      }
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Read */
+      read: boolean
+    }
     /**
      * ObservationType
      * @description Upgrade U3: typed observations make community verification structured data.
@@ -1355,6 +1523,11 @@ export interface components {
       reject_reasons: string[]
       /** Hold Reasons */
       hold_reasons: string[]
+    }
+    /** ReadIn */
+    ReadIn: {
+      /** Ids */
+      ids?: number[] | null
     }
     /** RegisterIn */
     RegisterIn: {
@@ -1594,6 +1767,36 @@ export interface components {
       reported: number
       /** Verified */
       verified: number
+    }
+    /** ZoneIn */
+    ZoneIn: {
+      /** Name */
+      name: string
+      /** Lat */
+      lat: number
+      /** Lng */
+      lng: number
+      /** Radius M */
+      radius_m: number
+      /** Category Ids */
+      category_ids?: number[]
+    }
+    /** ZoneOut */
+    ZoneOut: {
+      /** Id */
+      id: number
+      /** Name */
+      name: string
+      /** Lat */
+      lat: number
+      /** Lng */
+      lng: number
+      /** Radius M */
+      radius_m: number
+      /** Category Ids */
+      category_ids: number[]
+      /** Open Issues */
+      open_issues: number
     }
   }
   responses: never
@@ -2645,6 +2848,255 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ActivityItem'][]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  follow_api_v1_issues__issue_id__follow_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        issue_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FollowState']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  unfollow_api_v1_issues__issue_id__follow_delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        issue_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FollowState']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  following_api_v1_me_following_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FollowingOut']
+        }
+      }
+    }
+  }
+  zones_api_v1_me_zones_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ZoneOut'][]
+        }
+      }
+    }
+  }
+  add_zone_api_v1_me_zones_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ZoneIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ZoneOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_zone_api_v1_me_zones__zone_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        zone_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  inbox_api_v1_me_inbox_get: {
+    parameters: {
+      query?: {
+        unread_only?: boolean
+        limit?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InboxOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  unread_api_v1_me_inbox_unread_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': number
+        }
+      }
+    }
+  }
+  read_api_v1_me_inbox_read_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReadIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': number
         }
       }
       /** @description Validation Error */

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
-import { useHealth, useLogout, useMe } from '../api/hooks'
+import { useHealth, useLogout, useMe, useUnread } from '../api/hooks'
 import { CommandPalette } from '../features/command/CommandPalette'
 import { TourPrompt } from '../features/tour/TourPrompt'
 import { TourProvider } from '../features/tour/Tour'
@@ -47,6 +47,11 @@ export function Layout() {
                   {t('nav.activity')}
                 </NavLink>
               )}
+              {me.data && (
+                <NavLink to="/places" className={linkClass}>
+                  {t('nav.places')}
+                </NavLink>
+              )}
               {isStaff && (
                 <NavLink to="/workspace" className={linkClass}>
                   {t('nav.workspace')}
@@ -65,6 +70,7 @@ export function Layout() {
                 {t('palette.shortcut')}
               </kbd>
             </button>
+            {me.data && <InboxBell />}
             {me.data ? (
               <button
                 type="button"
@@ -161,6 +167,29 @@ function TabBar({ signedIn, staff }: { signedIn: boolean; staff: boolean }) {
         </NavLink>
       )}
     </nav>
+  )
+}
+
+/** Unread count polls once a minute and on focus; the badge is announced with the link. */
+function InboxBell() {
+  const { t } = useTranslation()
+  const unread = useUnread(true).data ?? 0
+  return (
+    <NavLink
+      to="/inbox"
+      aria-label={unread ? t('nav.inboxUnread', { count: unread }) : t('nav.inbox')}
+      className="relative rounded-md border border-navy-100/40 px-2.5 py-1.5 text-sm text-navy-100 hover:bg-navy-700"
+    >
+      <span aria-hidden="true">🔔</span>
+      {unread > 0 && (
+        <span
+          aria-hidden="true"
+          className="absolute -top-1.5 -right-1.5 min-w-5 rounded-full bg-amber-600 px-1 text-center text-[11px] font-semibold leading-5 text-white"
+        >
+          {unread > 99 ? '99+' : unread}
+        </span>
+      )}
+    </NavLink>
   )
 }
 

@@ -106,6 +106,8 @@ class IssueDetail(IssueSummary):
     resolution: ResolutionOut | None
     notes: list[NoteOut]
     permissions: StaffPermissions
+    following: bool
+    followers: int
     reports: list[ReportPublic]
     timeline: list[TimelineEvent]
 

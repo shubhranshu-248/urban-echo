@@ -1602,6 +1602,327 @@
      }
     }
    }
+  },
+  "/api/v1/issues/{issue_id}/follow": {
+   "put": {
+    "tags": [
+     "engage"
+    ],
+    "summary": "Follow",
+    "operationId": "follow_api_v1_issues__issue_id__follow_put",
+    "parameters": [
+     {
+      "name": "issue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Issue Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FollowState"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "engage"
+    ],
+    "summary": "Unfollow",
+    "operationId": "unfollow_api_v1_issues__issue_id__follow_delete",
+    "parameters": [
+     {
+      "name": "issue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Issue Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FollowState"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me/following": {
+   "get": {
+    "tags": [
+     "engage"
+    ],
+    "summary": "Following",
+    "operationId": "following_api_v1_me_following_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FollowingOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me/zones": {
+   "get": {
+    "tags": [
+     "engage"
+    ],
+    "summary": "Zones",
+    "operationId": "zones_api_v1_me_zones_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ZoneOut"
+         },
+         "type": "array",
+         "title": "Response Zones Api V1 Me Zones Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "engage"
+    ],
+    "summary": "Add Zone",
+    "operationId": "add_zone_api_v1_me_zones_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ZoneIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ZoneOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me/zones/{zone_id}": {
+   "delete": {
+    "tags": [
+     "engage"
+    ],
+    "summary": "Delete Zone",
+    "operationId": "delete_zone_api_v1_me_zones__zone_id__delete",
+    "parameters": [
+     {
+      "name": "zone_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Zone Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me/inbox": {
+   "get": {
+    "tags": [
+     "engage"
+    ],
+    "summary": "Inbox",
+    "operationId": "inbox_api_v1_me_inbox_get",
+    "parameters": [
+     {
+      "name": "unread_only",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Unread Only"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InboxOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me/inbox/unread": {
+   "get": {
+    "tags": [
+     "engage"
+    ],
+    "summary": "Unread",
+    "operationId": "unread_api_v1_me_inbox_unread_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "title": "Response Unread Api V1 Me Inbox Unread Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me/inbox/read": {
+   "post": {
+    "tags": [
+     "engage"
+    ],
+    "summary": "Read",
+    "operationId": "read_api_v1_me_inbox_read_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReadIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "title": "Response Read Api V1 Me Inbox Read Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -2287,6 +2608,40 @@
     ],
     "title": "EvidenceOut"
    },
+   "FollowState": {
+    "properties": {
+     "following": {
+      "type": "boolean",
+      "title": "Following"
+     },
+     "followers": {
+      "type": "integer",
+      "title": "Followers"
+     }
+    },
+    "type": "object",
+    "required": [
+     "following",
+     "followers"
+    ],
+    "title": "FollowState"
+   },
+   "FollowingOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/IssueSummary"
+      },
+      "type": "array",
+      "title": "Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "title": "FollowingOut"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -2404,6 +2759,27 @@
      "top_category"
     ],
     "title": "Hotspot"
+   },
+   "InboxOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/NotificationOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "unread": {
+      "type": "integer",
+      "title": "Unread"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "unread"
+    ],
+    "title": "InboxOut"
    },
    "IssueDetail": {
     "properties": {
@@ -2573,6 +2949,14 @@
      "permissions": {
       "$ref": "#/components/schemas/StaffPermissions"
      },
+     "following": {
+      "type": "boolean",
+      "title": "Following"
+     },
+     "followers": {
+      "type": "integer",
+      "title": "Followers"
+     },
      "reports": {
       "items": {
        "$ref": "#/components/schemas/ReportPublic"
@@ -2620,6 +3004,8 @@
      "resolution",
      "notes",
      "permissions",
+     "following",
+     "followers",
      "reports",
      "timeline"
     ],
@@ -3348,6 +3734,56 @@
     ],
     "title": "NoteOut"
    },
+   "NotificationOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "issue_id": {
+      "type": "integer",
+      "title": "Issue Id"
+     },
+     "ref": {
+      "type": "string",
+      "title": "Ref"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "data": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Data"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "read": {
+      "type": "boolean",
+      "title": "Read"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "issue_id",
+     "ref",
+     "title",
+     "data",
+     "created_at",
+     "read"
+    ],
+    "title": "NotificationOut"
+   },
    "ObservationType": {
     "type": "string",
     "enum": [
@@ -3682,6 +4118,27 @@
      "hold_reasons"
     ],
     "title": "QueueOut"
+   },
+   "ReadIn": {
+    "properties": {
+     "ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array",
+        "maxItems": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ids"
+     }
+    },
+    "type": "object",
+    "title": "ReadIn"
    },
    "RegisterIn": {
     "properties": {
@@ -4316,6 +4773,96 @@
      "verified"
     ],
     "title": "WeekPoint"
+   },
+   "ZoneIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "lat": {
+      "type": "number",
+      "maximum": 90.0,
+      "minimum": -90.0,
+      "title": "Lat"
+     },
+     "lng": {
+      "type": "number",
+      "maximum": 180.0,
+      "minimum": -180.0,
+      "title": "Lng"
+     },
+     "radius_m": {
+      "type": "integer",
+      "maximum": 2000.0,
+      "minimum": 100.0,
+      "title": "Radius M"
+     },
+     "category_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Category Ids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "lat",
+     "lng",
+     "radius_m"
+    ],
+    "title": "ZoneIn"
+   },
+   "ZoneOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "lat": {
+      "type": "number",
+      "title": "Lat"
+     },
+     "lng": {
+      "type": "number",
+      "title": "Lng"
+     },
+     "radius_m": {
+      "type": "integer",
+      "title": "Radius M"
+     },
+     "category_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Category Ids"
+     },
+     "open_issues": {
+      "type": "integer",
+      "title": "Open Issues"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "lat",
+     "lng",
+     "radius_m",
+     "category_ids",
+     "open_issues"
+    ],
+    "title": "ZoneOut"
    }
   }
  }

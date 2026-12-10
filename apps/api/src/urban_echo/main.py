@@ -14,6 +14,7 @@ from urban_echo.core import perf
 from urban_echo.core.config import get_settings
 from urban_echo.core.csrf import csrf_middleware
 from urban_echo.core.db import get_db
+from urban_echo.engage.router import router as engage_router
 from urban_echo.geo.router import router as geo_router
 from urban_echo.identity.router import router as identity_router
 from urban_echo.insights.router import router as insights_router
@@ -77,6 +78,7 @@ def create_app() -> FastAPI:
     api.include_router(lifecycle_router)
     api.include_router(moderation_router)
     api.include_router(insights_router)
+    api.include_router(engage_router)
     app.include_router(api)
     return app
 

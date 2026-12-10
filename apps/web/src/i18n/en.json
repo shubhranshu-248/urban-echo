@@ -13,7 +13,11 @@
     "workspace": "Workspace",
     "signIn": "Sign in",
     "signOut": "Sign out",
-    "menu": "Main navigation"
+    "menu": "Main navigation",
+    "inbox": "Inbox",
+    "inboxUnread_one": "Inbox, {{count}} unread update",
+    "inboxUnread_other": "Inbox, {{count}} unread updates",
+    "places": "My places"
   },
   "explore": {
     "title": "What is happening in your neighbourhood",
@@ -561,5 +565,56 @@
     "photos_one": "{{count}} photo",
     "photos_other": "{{count}} photos",
     "footer": "Urban Echo is a student prototype. Partner and municipal actions shown are simulated. Residents are never named; sensitive locations are approximate."
+  },
+  "inbox": {
+    "title": "Inbox",
+    "intro": "Updates on issues you follow and places you watch. In-app only: nothing is emailed and nothing is tracked.",
+    "markAll": "Mark all as read",
+    "empty": "Nothing yet. Follow an issue or watch a place to get updates here.",
+    "addPlace": "Watch a place",
+    "repeats": "{{count}} updates",
+    "unread": "unread",
+    "kind": {
+      "confirmed": "An issue you follow was confirmed",
+      "acknowledged": "The responsible office acknowledged an issue you follow",
+      "assigned": "An issue you follow was assigned",
+      "in_progress": "Work started on an issue you follow",
+      "fix_submitted": "A fix was submitted. Is it really fixed? You can check",
+      "fix_verified": "A fix was verified on an issue you follow",
+      "fix_disputed": "A submitted fix was disputed",
+      "reopened": "An issue you follow came back and was reopened",
+      "closed": "An issue you follow was closed",
+      "new_observation": "Someone else observed an issue you follow",
+      "new_in_zone": "New issue near {{zone}}"
+    }
+  },
+  "places": {
+    "title": "My places",
+    "intro": "Watch up to 5 places, such as home, your child's school or your street. You will hear about new issues there. Places are private to you.",
+    "following": "Issues you follow",
+    "followingEmpty": "You are not following any issue yet. Use Follow on an issue page; you also follow issues you report.",
+    "zones": "Watched places",
+    "zonesEmpty": "No places yet.",
+    "openIssues_one": "{{count}} open issue nearby",
+    "openIssues_other": "{{count}} open issues nearby",
+    "radius": "{{m}} m around the pin",
+    "allCategories": "All categories",
+    "remove": "Stop watching",
+    "addTitle": "Watch a new place",
+    "name": "Name",
+    "namePlaceholder": "Home, school, my street…",
+    "radiusLabel": "Radius: {{m}} m",
+    "categoriesLabel": "Only these categories (optional)",
+    "pinNeeded": "Tap the map to place the pin.",
+    "save": "Watch this place",
+    "limit": "You are watching 5 places, the most allowed. Remove one to add another."
+  },
+  "follow": {
+    "follow": "Follow",
+    "following": "Following",
+    "followers_one": "{{count}} follower",
+    "followers_other": "{{count}} followers",
+    "hint": "Get an inbox update when this issue changes.",
+    "signIn": "Sign in to follow"
   }
 }
