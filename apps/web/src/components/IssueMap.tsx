@@ -1,5 +1,5 @@
 import type { FeatureCollection, Point as GeoPoint } from 'geojson'
-import { Map as MLMap, NavigationControl, type GeoJSONSource } from 'maplibre-gl'
+import { Map as MLMap, NavigationControl, type GeoJSONSource } from '../lib/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useEffect, useRef } from 'react'
 import type { IssueSummary } from '../api/hooks'

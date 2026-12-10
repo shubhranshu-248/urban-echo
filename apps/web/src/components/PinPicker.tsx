@@ -1,4 +1,4 @@
-import { Map as MLMap, Marker, NavigationControl } from 'maplibre-gl'
+import { Map as MLMap, Marker, NavigationControl } from '../lib/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
