@@ -13,21 +13,51 @@ and treats "resolved" as a claim that needs evidence and community confirmation.
 
 ## Live demo
 
-- Web app: https://urban-echo-seven.vercel.app
-- API docs: https://urban-echo-ivory.vercel.app/api/docs
+- Web app: https://urban-echo-seven.vercel.app (installable; works offline with the last data seen)
+- Developer portal: https://urban-echo-seven.vercel.app/developers
+- Interactive API reference: https://urban-echo-ivory.vercel.app/api/docs
 
-## Status
+**Try the staff side in one click:** open *Sign in* and pick *Moderator*, *Ward office* or
+*Field crew* under "Try it as…". These shared demo accounts can only change labelled demo data.
+To see community circles, sign up, open *Circles* and join the demo circle (code `ECHODEMO`).
 
-| Milestone | Scope | State |
-| --- | --- | --- |
-| M1 Foundation | Repo, schema, migrations, auth, roles, categories, areas, CI | Done |
-| M2 Observe | Match-first reporting, map, issue pages, photo evidence | Done |
-| M3 Connect | Scored matching, typed links, recurrence, explainable priority, synthetic demo | Done |
-| M4 Account | Lifecycle state machine, verified fixes with challenge window and watch period, moderation queue and appeals, context notes | Done |
-| M5 Understand | Neighbourhood Pulse, dossiers, accessibility, demo | Next |
+A 3-minute walkthrough is in [`docs/pitch.md`](docs/pitch.md).
 
-The full strategy (stack choices, data model, upgrade options, milestones) is in
-[`docs/adr`](docs/adr) and the project strategy document.
+## What is in it
+
+| Area | What you can do |
+| --- | --- |
+| **Explore** | Live map and list with instant filters and search, Ctrl/Cmd+K palette, a guided 10-step tour |
+| **Report** | Match-first reporting: see likely duplicates before filing, typed observations (still there, looks fixed, got worse), photo evidence with privacy screening |
+| **Issue pages** | Every report kept, explainable severity / confidence / priority, recurrence history, timeline, printable dossier |
+| **Lifecycle** | Declarative state machine, fix claims with a 72-hour public challenge window, separate verification, watch period that reopens fixes that do not hold |
+| **Residents** | Follow issues, watch up to 5 places, in-app inbox, installable app with offline mode |
+| **Community circles** | Private resident associations with invite codes and a *fix-check walk*: claimed fixes nearby, in walking order, with one-tap "looks fixed" / "still there" |
+| **Ward office** | Work board with service timers (acknowledge, fix, verify), overdue counts, 30-day on-time performance, crew assignment and bulk steps |
+| **Field crew** | Phone-first *My jobs*: nearest first, directions, residents' photos as "before", fix form with the camera |
+| **Moderation** | Keyboard-driven queue with reason codes, appeals, held personal information, read-only audit log |
+| **Transparency** | Neighbourhood Pulse, per-service scorecards against targets, open data (CSV and GeoJSON, CC BY 4.0), embeddable widget |
+| **Platform** | Developer portal, simulated HMAC-signed webhooks with a delivery log, OpenAPI reference |
+
+Everything partner-side (ward office, crews, targets, webhooks) is **simulated** and labelled as
+such. The demo neighbourhood's reports are **synthetic** and labelled everywhere they appear.
+
+## Speed
+
+The API runs in Vercel's Singapore region next to the Neon database (about 40 ms of app time for
+the issue list). Signed-out reads are cached at Vercel's edge, the map's data is persisted in the
+browser between visits, filters run on the client, and pages are prefetched on hover. Every
+response carries a `Server-Timing` header, and `.github/workflows/smoke.yml` records production
+timings after each deploy.
+
+## Quality
+
+- API: 99 tests (pytest against PostGIS), ruff, mypy, migration drift check.
+- Web: Vitest + Testing Library, oxlint, TypeScript, Prettier.
+- Accessibility: axe (WCAG 2.1 AA rules) reports no violations on the key pages; every chart
+  has a table or text equivalent and status never relies on colour alone.
+- End to end: `e2e/demo-path.mjs` walks the demo path against a real API, database and
+  production build in CI.
 
 ## Stack
 
@@ -63,6 +93,7 @@ database (created automatically by `make db`).
 ```text
 apps/api/      FastAPI backend, one folder per domain module (identity, taxonomy, geo, …)
 apps/web/      React frontend (features/, api/, i18n/)
+e2e/           Browser test of the demo path
 docs/adr/      Architecture decision records
 infra/         Local database setup
 ```
@@ -78,6 +109,7 @@ Each backend module has `models.py` (tables), `schemas.py` (request and response
 - "Resolution submitted" is never "verified": a different person must verify it.
 - Every privileged action is checked on the server and written to an append-only audit log.
 - Reporter identity and exact locations of sensitive categories are never public by default.
+- Shared demo accounts can only change synthetic data; webhooks are recorded, never sent.
 
 ## Limitations
 
