@@ -11,6 +11,11 @@ and treats "resolved" as a claim that needs evidence and community confirmation.
 > official government channel and does not replace emergency services. The demo neighbourhood
 > ("Echo Nagar") is fictional, drawn over a map of Nagpur.
 
+## Live demo
+
+- Web app: https://urban-echo-seven.vercel.app
+- API docs: https://urban-echo-ivory.vercel.app/api/docs
+
 ## Status
 
 | Milestone | Scope | State |
