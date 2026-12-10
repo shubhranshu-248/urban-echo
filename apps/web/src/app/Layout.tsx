@@ -17,6 +17,7 @@ export function Layout() {
   const logout = useLogout()
   const navigate = useNavigate()
   const isStaff = me.data && me.data.role !== 'resident'
+  const isCrew = me.data?.role === 'resolver'
 
   return (
     <TourProvider>
@@ -58,6 +59,11 @@ export function Layout() {
                   {t('nav.workspace')}
                 </NavLink>
               )}
+              {isCrew && (
+                <NavLink to="/field" className={linkClass}>
+                  {t('nav.field')}
+                </NavLink>
+              )}
             </nav>
             <span className="flex-1 sm:hidden" />
             <button
@@ -71,6 +77,14 @@ export function Layout() {
                 {t('palette.shortcut')}
               </kbd>
             </button>
+            {me.data?.is_demo && (
+              <span
+                title={t('demo.badgeHint')}
+                className="rounded-full border border-amber-600 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-600"
+              >
+                {t('nav.demoBadge')} · {t(`demo.${me.data.role}`)}
+              </span>
+            )}
             {me.data && <InboxBell />}
             {me.data ? (
               <button
@@ -103,7 +117,7 @@ export function Layout() {
         <footer className="border-t border-navy-100 px-4 pt-4 pb-20 text-center text-xs text-navy-700 sm:pb-4 print:hidden">
           <ApiStatus />
         </footer>
-        <TabBar signedIn={Boolean(me.data)} staff={Boolean(isStaff)} />
+        <TabBar signedIn={Boolean(me.data)} staff={Boolean(isStaff)} crew={isCrew} />
         <CommandPalette />
         <TourPrompt />
       </div>
@@ -117,7 +131,7 @@ const tabClass = ({ isActive }: { isActive: boolean }) =>
   }`
 
 /** On phones the main destinations sit under the thumb, like an installed app. */
-function TabBar({ signedIn, staff }: { signedIn: boolean; staff: boolean }) {
+function TabBar({ signedIn, staff, crew }: { signedIn: boolean; staff: boolean; crew: boolean }) {
   const { t } = useTranslation()
   return (
     <nav
@@ -161,11 +175,11 @@ function TabBar({ signedIn, staff }: { signedIn: boolean; staff: boolean }) {
         </NavLink>
       )}
       {staff && (
-        <NavLink to="/workspace" className={tabClass}>
+        <NavLink to={crew ? '/field' : '/workspace'} className={tabClass}>
           <span aria-hidden="true" className="text-lg leading-none">
             ▣
           </span>
-          {t('nav.workspace')}
+          {crew ? t('nav.field') : t('nav.workspace')}
         </NavLink>
       )}
     </nav>

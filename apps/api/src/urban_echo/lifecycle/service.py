@@ -7,8 +7,8 @@ from datetime import UTC, date, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from urban_echo.core import pii
-from urban_echo.identity.models import User
+from urban_echo.core import demo, pii
+from urban_echo.identity.models import Role, User
 from urban_echo.issues import service as issues
 from urban_echo.issues.models import Issue, IssueEvent, IssueStatus
 from urban_echo.lifecycle import state_machine as sm
@@ -30,6 +30,13 @@ class LifecycleError(ValueError):
     """A rule refused the step; the message is safe to show."""
 
 
+def _demo(actor: User, issue: Issue) -> None:
+    try:
+        demo.check(actor, issue.synthetic)
+    except demo.DemoRestrictedError as e:
+        raise LifecycleError(str(e)) from None
+
+
 def _watch_days(db: Session, issue: Issue) -> int:
     return db.scalar(select(Category.watch_days).where(Category.id == issue.category_id)) or 0
 
@@ -42,6 +49,8 @@ def transition(db: Session, issue: Issue, action: str, actor: User, reason: str 
         sm.apply(db, issue, action, actor, reason)
     except sm.TransitionError as e:
         raise LifecycleError(str(e)) from None
+    if action == "start_work" and issue.assignee_id is None and actor.role == Role.RESOLVER:
+        issue.assignee_id = actor.id  # a crew member starting unassigned work takes it
     issues.refresh(db, issue)
 
 
@@ -118,6 +127,7 @@ def confirmations(db: Session, res: Resolution) -> int:
 def decide(
     db: Session, issue: Issue, res: Resolution, actor: User, outcome: str, reason: str | None
 ) -> None:
+    _demo(actor, issue)
     if res.outcome != Outcome.PENDING.value or issue.status != IssueStatus.RESOLUTION_SUBMITTED:
         raise LifecycleError("This fix claim has already been decided.")
     reason = (reason or "").strip() or None
@@ -210,6 +220,7 @@ def maybe_sweep(db: Session, every_seconds: float = 300) -> None:
 def add_note(
     db: Session, issue: Issue, user: User, kind: str, text: str | None, since: date | None
 ) -> IssueNote:
+    _demo(user, issue)
     if kind not in NOTE_KINDS:
         raise LifecycleError("Unknown note type.")
     text = (text or "").strip() or None

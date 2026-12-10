@@ -26,6 +26,14 @@ class Category(TimestampMixin, Base):
     watch_days: Mapped[int] = mapped_column(Integer, nullable=False, default=30)
     base_severity: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=50)
     privacy_sensitive: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Service targets shown to partners (simulated; a real deployment takes them from the
+    # municipality's citizen charter): hours to acknowledge, days to fix once acknowledged.
+    ack_hours: Mapped[int] = mapped_column(
+        SmallInteger, nullable=False, default=48, server_default="48"
+    )
+    fix_days: Mapped[int] = mapped_column(
+        SmallInteger, nullable=False, default=14, server_default="14"
+    )
     # Hazard checklist offered to reporters: [{"key": "...", "label": "...", "weight": 0-100}]
     hazard_flags: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, default=list)
 

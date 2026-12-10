@@ -1,9 +1,11 @@
 import uuid
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from urban_echo.core import ratelimit
+from urban_echo.core import demo, ratelimit
 from urban_echo.core.config import get_settings
 from urban_echo.core.db import get_db
 from urban_echo.identity import service
@@ -64,6 +66,24 @@ def login(
     return user
 
 
+class DemoIn(BaseModel):
+    role: Literal["moderator", "partner", "resolver"]
+
+
+@router.post("/auth/demo", response_model=MeOut)
+def demo_login(
+    body: DemoIn, request: Request, response: Response, db: Session = Depends(get_db)
+) -> User:
+    """Sign in to a shared demo account. It can only change synthetic demo data."""
+    if not get_settings().demo_login:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Demo sign-in is turned off.")
+    _limit_auth(request, db)
+    user = demo.ensure(db, body.role)
+    db.commit()
+    _set_cookie(response, service.start_session(db, user))
+    return user
+
+
 @router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(request: Request, response: Response, db: Session = Depends(get_db)) -> None:
     s = get_settings()
@@ -87,6 +107,9 @@ def update_role(
 ) -> User:
     if user_id == admin.id:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="You cannot change your own role.")
+    target = db.get(User, user_id)
+    if target is not None and target.is_demo:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Demo accounts keep their role.")
     user = service.set_role(
         db, actor_id=admin.id, user_id=user_id, role=body.role, reason=body.reason
     )

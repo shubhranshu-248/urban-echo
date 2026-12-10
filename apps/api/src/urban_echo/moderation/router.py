@@ -2,10 +2,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from urban_echo.core import audit
+from urban_echo.core import audit, demo
 from urban_echo.core.db import get_db
 from urban_echo.identity.deps import current_user, require_roles
 from urban_echo.identity.models import Role, User
+from urban_echo.issues.models import Issue
 from urban_echo.lifecycle.models import IssueNote
 from urban_echo.moderation import service
 from urban_echo.moderation.schemas import (
@@ -48,6 +49,13 @@ def get_queue(
     )
 
 
+def _demo(actor: User, synthetic: bool) -> None:
+    try:
+        demo.check(actor, synthetic)
+    except demo.DemoRestrictedError as e:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=str(e)) from None
+
+
 def _report(db: Session, report_id: int) -> Report:
     report = db.get(Report, report_id)
     if report is None:
@@ -63,6 +71,7 @@ def moderate(
     actor: User = Depends(moderator),
 ) -> None:
     report = _report(db, report_id)
+    _demo(actor, report.synthetic)
     try:
         service.moderate_report(db, report, actor, body.action, body.reason, body.note)
     except service.ModerationError as e:
@@ -104,6 +113,7 @@ def decide_appeal(
     actor: User = Depends(moderator),
 ) -> None:
     report = _report(db, report_id)
+    _demo(actor, report.synthetic)
     try:
         service.decide_appeal(db, report, actor, body.overturn, body.note)
     except service.ModerationError as e:
@@ -130,6 +140,7 @@ def moderate_note(
     note = db.get(IssueNote, note_id)
     if note is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Note not found.")
+    _demo(actor, bool(db.scalar(select(Issue.synthetic).where(Issue.id == note.issue_id))))
     service.moderate_note(db, note, actor, body.action)
     db.commit()
 

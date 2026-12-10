@@ -28,6 +28,8 @@ from urban_echo.taxonomy.models import Category  # noqa: E402
 CATEGORIES: list[dict[str, Any]] = [
     {
         "slug": "road-damage",
+        "ack_hours": 48,
+        "fix_days": 14,
         "name": "Road damage or pothole",
         "description": "Potholes, broken road surface, sunken patches.",
         "match_radius_m": 40,
@@ -46,6 +48,8 @@ CATEGORIES: list[dict[str, Any]] = [
     },
     {
         "slug": "streetlight",
+        "ack_hours": 48,
+        "fix_days": 7,
         "name": "Broken streetlight",
         "description": "Light not working, flickering or damaged pole.",
         "match_radius_m": 15,
@@ -59,6 +63,8 @@ CATEGORIES: list[dict[str, Any]] = [
     },
     {
         "slug": "waste",
+        "ack_hours": 24,
+        "fix_days": 3,
         "name": "Overflowing or dumped waste",
         "description": "Bins overflowing, garbage dumped in public space.",
         "match_radius_m": 80,
@@ -72,6 +78,8 @@ CATEGORIES: list[dict[str, Any]] = [
     },
     {
         "slug": "drain-blocked",
+        "ack_hours": 24,
+        "fix_days": 5,
         "name": "Blocked drain",
         "description": "Clogged or overflowing drain or sewer opening.",
         "match_radius_m": 50,
@@ -85,6 +93,8 @@ CATEGORIES: list[dict[str, Any]] = [
     },
     {
         "slug": "water-leak",
+        "ack_hours": 24,
+        "fix_days": 3,
         "name": "Water leakage",
         "description": "Leaking pipe or tap wasting water.",
         "match_radius_m": 30,
@@ -97,6 +107,8 @@ CATEGORIES: list[dict[str, Any]] = [
     },
     {
         "slug": "footpath-damage",
+        "ack_hours": 72,
+        "fix_days": 21,
         "name": "Damaged footpath",
         "description": "Broken slabs, missing covers, obstructed walkway.",
         "match_radius_m": 30,
@@ -114,6 +126,8 @@ CATEGORIES: list[dict[str, Any]] = [
     },
     {
         "slug": "public-space",
+        "ack_hours": 72,
+        "fix_days": 30,
         "name": "Neglected public space",
         "description": "Park, playground or public area in disrepair.",
         "match_radius_m": 100,

@@ -4,7 +4,8 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, Enum, ForeignKey, String, func
+from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, String, func
+from sqlalchemy import false as sa_false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from urban_echo.core.db import Base, TimestampMixin
@@ -42,6 +43,11 @@ class User(TimestampMixin, Base):
         Enum(UserStatus, name="user_status", values_callable=lambda e: [m.value for m in e]),
         nullable=False,
         default=UserStatus.ACTIVE,
+    )
+    # Shared demo accounts ("try it as a ward office"). They may only change synthetic
+    # demo data; see core/demo.py.
+    is_demo: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=sa_false()
     )
 
     sessions: Mapped[list["UserSession"]] = relationship(

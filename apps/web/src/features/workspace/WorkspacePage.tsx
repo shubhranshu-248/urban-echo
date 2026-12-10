@@ -5,17 +5,15 @@ import { ApiError } from '../../api/client'
 import {
   useAdminUsers,
   useDecideAppeal,
-  useIssues,
   useMe,
   useModerate,
   useModerateNote,
   useQueue,
   useSetRole,
-  useTransition,
-  type IssueSummary,
   type QueueItem,
 } from '../../api/hooks'
 import { StatusBadge } from '../../components/StatusBadge'
+import { WorkBoard } from '../partner/WorkBoard'
 import { relativeTime } from '../../lib/format'
 
 const btn =
@@ -55,7 +53,7 @@ export function WorkspacePage() {
       </div>
       <div className="mt-6">
         {tab === 'moderation' && <Moderation />}
-        {tab === 'fieldwork' && <FieldWork />}
+        {tab === 'fieldwork' && <WorkBoard />}
         {tab === 'users' && <Users myId={me.id} />}
       </div>
     </section>
@@ -292,79 +290,6 @@ function QueueCard({
             </span>
           )}
         </div>
-      )}
-    </li>
-  )
-}
-
-// ---- field work board ------------------------------------------------------------------
-
-const FIELD_STATUSES = [
-  'confirmed',
-  'acknowledged',
-  'assigned',
-  'in_progress',
-  'resolution_submitted',
-] as const
-
-function FieldWork() {
-  const { t } = useTranslation()
-  const issues = useIssues({ status: 'open', sort: 'priority' })
-  const items = issues.data?.items ?? []
-  return (
-    <div>
-      <p className="text-sm text-navy-700">{t('workspace.fieldIntro')}</p>
-      {issues.isPending && <p className="mt-4">{t('common.loading')}</p>}
-      <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {FIELD_STATUSES.map((s) => {
-          const group = items.filter((i) => i.status === s)
-          return (
-            <section key={s} className="rounded-xl border border-navy-100 bg-navy-50 p-3">
-              <h2 className="flex items-center justify-between text-sm font-semibold">
-                <StatusBadge status={s} /> <span className="text-navy-700">{group.length}</span>
-              </h2>
-              <ul className="mt-2 max-h-96 space-y-2 overflow-y-auto">
-                {group.slice(0, 30).map((i) => (
-                  <FieldCard key={i.id} issue={i} />
-                ))}
-              </ul>
-            </section>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
-const NEXT: Record<string, string> = {
-  confirmed: 'acknowledge',
-  acknowledged: 'start_work',
-  assigned: 'start_work',
-}
-
-function FieldCard({ issue }: { issue: IssueSummary }) {
-  const { t } = useTranslation()
-  const move = useTransition(issue.id)
-  const next = NEXT[issue.status]
-  return (
-    <li className="rounded-lg border border-navy-100 bg-white p-2 text-sm">
-      <Link to={`/issues/${issue.id}`} className="font-medium underline">
-        {issue.title}
-      </Link>
-      <p className="text-xs text-navy-700">
-        {issue.ref} · {t('priority.value', { value: issue.priority })}
-      </p>
-      {next && (
-        <button
-          className={`${btn} mt-1`}
-          disabled={move.isPending}
-          onClick={() => move.mutate({ action: next })}
-        >
-          {t(`actions.${next}`)}
-        </button>
-      )}
-      {move.error && (
-        <p className="text-xs text-amber-600">{move.error instanceof ApiError ? move.error.message : ''}</p>
       )}
     </li>
   )

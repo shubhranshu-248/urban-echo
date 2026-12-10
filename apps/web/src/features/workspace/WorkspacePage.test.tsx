@@ -55,10 +55,22 @@ it('moderates with keyboard shortcuts and reason codes', async () => {
 it('shows only the tabs a role may use', async () => {
   mockApi({
     '/me': { id: 'u2', email: 'p@x.org', display_name: 'Partner', role: 'partner' },
-    '/issues?': { items: [], total: 0 },
+    '/partner/board': {
+      items: [],
+      counts: { on_track: 0, due_soon: 0, breached: 0, paused: 0 },
+      performance: {
+        days: 30,
+        acknowledged: 0,
+        acknowledged_on_time: 0,
+        median_ack_hours: null,
+        fixes_submitted: 0,
+        fixes_on_time: 0,
+      },
+      simulated_targets: true,
+    },
   })
   renderAt('/workspace', [{ path: '/workspace', element: <WorkspacePage /> }])
-  expect(await screen.findByRole('tab', { name: 'Field work (simulated)' })).toBeInTheDocument()
+  expect(await screen.findByRole('tab', { name: 'Work board (simulated)' })).toBeInTheDocument()
   expect(screen.queryByRole('tab', { name: 'Moderation' })).toBeNull()
   expect(screen.queryByRole('tab', { name: 'Users' })).toBeNull()
 })

@@ -357,6 +357,7 @@ def main() -> None:
         ):
             n = demo_lifecycle.simulate(db, random.Random(args.seed))  # noqa: S311
             demo_lifecycle.label_existing(db)
+            demo_lifecycle.assign_crew(db)
             print(f"Demo data already present; gave {n} issues a simulated history.")
             return
         r = run(db, reports=args.reports, seed=args.seed)
@@ -373,6 +374,7 @@ def main() -> None:
         else:
             n = demo_lifecycle.simulate(db, random.Random(args.seed))  # noqa: S311
             print(f"Gave {n} demo issues a simulated history.")
+            demo_lifecycle.assign_crew(db)
 
 
 if __name__ == "__main__":

@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     session_cookie_name: str = "ue_session"
     session_days: int = 30
     cookie_secure: bool = False  # True on any HTTPS deployment
+    # One-click shared demo accounts that can only touch synthetic data (core/demo.py).
+    demo_login: bool = True
 
     # Comma-separated list of browser origins allowed to call the API directly.
     cors_origins: str = "http://localhost:5173"

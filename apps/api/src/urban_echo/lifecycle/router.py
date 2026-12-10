@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from urban_echo.core import audit
+from urban_echo.core import audit, demo
 from urban_echo.core.db import get_db
 from urban_echo.identity.deps import current_user, require_roles
 from urban_echo.identity.models import Role, User
@@ -136,6 +136,10 @@ def edit_title(
 ) -> IssueDetail:
     """Auto titles are generic; moderators make them specific (e.g. name the landmark)."""
     issue = _issue(db, user, issue_id)
+    try:
+        demo.check(user, issue.synthetic)
+    except demo.DemoRestrictedError as e:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=str(e)) from None
     old = issue.title
     issue.title = body.title.strip()
     db.add(

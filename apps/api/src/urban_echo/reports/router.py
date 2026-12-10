@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
 from sqlalchemy.orm import Session
 
-from urban_echo.core import ratelimit
+from urban_echo.core import demo, ratelimit
 from urban_echo.core.config import get_settings
 from urban_echo.core.db import get_db
 from urban_echo.core.storage import get_storage
@@ -19,12 +19,18 @@ from urban_echo.reports.schemas import EvidenceOut, MyReportOut, ReportCreatedOu
 router = APIRouter(tags=["reports"])
 
 
+def _no_demo(user: User) -> None:
+    if user.is_demo:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=demo.NO_REPORTS)
+
+
 @router.post("/reports", response_model=ReportCreatedOut, status_code=status.HTTP_201_CREATED)
 def create_report(
     body: ReportCreateIn,
     db: Session = Depends(get_db),
     user: User = Depends(current_user),
 ) -> ReportCreatedOut:
+    _no_demo(user)
     ratelimit.enforce(db, "report", str(user.id), get_settings().report_rate_limit, 3600)
     try:
         result = service.create_report(db, user, body)
@@ -51,6 +57,8 @@ def upload_evidence(
     db: Session = Depends(get_db),
     user: User = Depends(current_user),
 ) -> EvidenceOut:
+    if user.is_demo:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Demo accounts can't upload photos.")
     ratelimit.enforce(db, "upload", str(user.id), get_settings().upload_rate_limit, 3600)
     raw = file.file.read(get_settings().max_upload_bytes + 1)
     try:

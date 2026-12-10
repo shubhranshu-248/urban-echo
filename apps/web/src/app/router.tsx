@@ -16,6 +16,7 @@ const pages = {
   insights: () => import('../features/insights/InsightsPage').then((m) => ({ Component: m.InsightsPage })),
   inbox: () => import('../features/inbox/InboxPage').then((m) => ({ Component: m.InboxPage })),
   places: () => import('../features/places/PlacesPage').then((m) => ({ Component: m.PlacesPage })),
+  field: () => import('../features/field/FieldPage').then((m) => ({ Component: m.FieldPage })),
   workspace: () =>
     import('../features/workspace/WorkspacePage').then((m) => ({ Component: m.WorkspacePage })),
 }
@@ -47,6 +48,10 @@ export const router = createBrowserRouter([
       {
         element: <RequireAuth roles={['moderator', 'partner', 'resolver', 'admin']} />,
         children: [{ path: 'workspace', lazy: pages.workspace }],
+      },
+      {
+        element: <RequireAuth roles={['partner', 'resolver', 'admin']} />,
+        children: [{ path: 'field', lazy: pages.field }],
       },
       { path: '*', element: <NotFoundPage /> },
     ],

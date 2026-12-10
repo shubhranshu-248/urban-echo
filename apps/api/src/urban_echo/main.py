@@ -21,6 +21,7 @@ from urban_echo.insights.router import router as insights_router
 from urban_echo.issues.router import router as issues_router
 from urban_echo.lifecycle.router import router as lifecycle_router
 from urban_echo.moderation.router import router as moderation_router
+from urban_echo.partner.router import router as partner_router
 from urban_echo.reports.router import router as reports_router
 from urban_echo.taxonomy.router import router as taxonomy_router
 
@@ -79,6 +80,7 @@ def create_app() -> FastAPI:
     api.include_router(moderation_router)
     api.include_router(insights_router)
     api.include_router(engage_router)
+    api.include_router(partner_router)
     app.include_router(api)
     return app
 

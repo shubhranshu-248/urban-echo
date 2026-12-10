@@ -1,10 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { useAllIssues, useCategories, useMe } from '../../api/hooks'
+import { useAllIssues, useCategories, useDemoLogin, useMe, type DemoRole } from '../../api/hooks'
 import { useTour } from '../tour/context'
 
-type Item = { id: string; group: string; label: string; hint?: string; to?: string; tour?: true }
+type Item = {
+  id: string
+  group: string
+  label: string
+  hint?: string
+  to?: string
+  tour?: true
+  demo?: DemoRole
+}
+
+const DEMO_HOME: Record<DemoRole, string> = {
+  moderator: '/workspace?tab=moderation',
+  partner: '/workspace?tab=fieldwork',
+  resolver: '/field',
+}
 
 /**
  * Ctrl/Cmd+K (or "/") opens a palette over the cached issue list, pages and
@@ -22,6 +36,7 @@ export function CommandPalette() {
   const categories = useCategories()
   const me = useMe().data
   const tour = useTour()
+  const demoLogin = useDemoLogin()
 
   const close = useCallback(() => {
     setOpen(false)
@@ -67,6 +82,22 @@ export function CommandPalette() {
       ...(me && me.role !== 'resident'
         ? [{ id: 'p-workspace', group: t('palette.pages'), label: t('nav.workspace'), ...go('/workspace') }]
         : []),
+      ...(me ? [{ id: 'p-inbox', group: t('palette.pages'), label: t('nav.inbox'), ...go('/inbox') }] : []),
+      ...(me
+        ? [{ id: 'p-places', group: t('palette.pages'), label: t('nav.places'), ...go('/places') }]
+        : []),
+      ...(me && ['partner', 'resolver', 'admin'].includes(me.role)
+        ? [{ id: 'p-field', group: t('palette.pages'), label: t('nav.field'), ...go('/field') }]
+        : []),
+      ...(!me || me.is_demo
+        ? (['moderator', 'partner', 'resolver'] as const).map((role) => ({
+            id: `d-${role}`,
+            group: t('palette.pages'),
+            label: t('palette.tryRole', { role: t(`demo.${role}`) }),
+            hint: t(`demo.${role}Hint`),
+            demo: role,
+          }))
+        : []),
       {
         id: 'p-tour',
         group: t('palette.pages'),
@@ -101,7 +132,10 @@ export function CommandPalette() {
   const run = (it: Item) => {
     close()
     if (it.tour) tour.start()
-    else if (it.to) void navigate(it.to)
+    else if (it.demo) {
+      const role = it.demo
+      demoLogin.mutate(role, { onSuccess: () => void navigate(DEMO_HOME[role]) })
+    } else if (it.to) void navigate(it.to)
   }
 
   if (!open) return null

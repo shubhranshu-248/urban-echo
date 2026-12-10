@@ -55,6 +55,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/auth/demo': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Demo Login
+     * @description Sign in to a shared demo account. It can only change synthetic demo data.
+     */
+    post: operations['demo_login_api_v1_auth_demo_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/auth/logout': {
     parameters: {
       query?: never
@@ -681,6 +701,81 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/partner/board': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Board
+     * @description Open work with service-level timers. `mine=true` is the field crew's job list.
+     */
+    get: operations['board_api_v1_partner_board_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/partner/crew': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Crew */
+    get: operations['crew_api_v1_partner_crew_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/issues/{issue_id}/assign': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Assign */
+    post: operations['assign_api_v1_issues__issue_id__assign_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/partner/bulk': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Bulk
+     * @description Apply one step to many issues. Each is checked and recorded on its own timeline;
+     *     one refusal does not undo the others.
+     */
+    post: operations['bulk_api_v1_partner_bulk_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -761,6 +856,42 @@ export interface components {
       /** Parent Id */
       parent_id: number | null
     }
+    /** AssignIn */
+    AssignIn: {
+      /** Assignee Id */
+      assignee_id?: string | null
+    }
+    /** AssigneeOut */
+    AssigneeOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Name */
+      name: string
+    }
+    /** BoardItem */
+    BoardItem: {
+      issue: components['schemas']['IssueSummary']
+      assignee: components['schemas']['AssigneeOut'] | null
+      sla: components['schemas']['SlaOut']
+    }
+    /** BoardOut */
+    BoardOut: {
+      /** Items */
+      items: components['schemas']['BoardItem'][]
+      /** Counts */
+      counts: {
+        [key: string]: number
+      }
+      performance: components['schemas']['Performance']
+      /**
+       * Simulated Targets
+       * @default true
+       */
+      simulated_targets: boolean
+    }
     /** Body_upload_evidence_api_v1_evidence_post */
     Body_upload_evidence_api_v1_evidence_post: {
       /**
@@ -779,6 +910,36 @@ export interface components {
       pin_lat?: number | null
       /** Pin Lng */
       pin_lng?: number | null
+    }
+    /** BulkIn */
+    BulkIn: {
+      /** Issue Ids */
+      issue_ids: number[]
+      /**
+       * Action
+       * @enum {string}
+       */
+      action: 'acknowledge' | 'assign' | 'start_work'
+      /** Assignee Id */
+      assignee_id?: string | null
+      /** Reason */
+      reason?: string | null
+    }
+    /** BulkOut */
+    BulkOut: {
+      /** Done */
+      done: number
+      /** Results */
+      results: components['schemas']['BulkResult'][]
+    }
+    /** BulkResult */
+    BulkResult: {
+      /** Issue Id */
+      issue_id: number
+      /** Ok */
+      ok: boolean
+      /** Error */
+      error?: string | null
     }
     /** CategoryIn */
     CategoryIn: {
@@ -922,6 +1083,18 @@ export interface components {
       /** Reason */
       reason: string
     }
+    /** CrewMember */
+    CrewMember: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Name */
+      name: string
+      /** Open Jobs */
+      open_jobs: number
+    }
     /** DecisionIn */
     DecisionIn: {
       /**
@@ -931,6 +1104,14 @@ export interface components {
       outcome: 'verified' | 'needs_more_evidence' | 'partially_resolved'
       /** Reason */
       reason?: string | null
+    }
+    /** DemoIn */
+    DemoIn: {
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: 'moderator' | 'partner' | 'resolver'
     }
     /**
      * Durability
@@ -1238,6 +1419,11 @@ export interface components {
       /** Display Name */
       display_name: string
       role: components['schemas']['Role']
+      /**
+       * Is Demo
+       * @default false
+       */
+      is_demo: boolean
     }
     /** ModerateIn */
     ModerateIn: {
@@ -1410,6 +1596,21 @@ export interface components {
      * @enum {string}
      */
     ObservationType: 'new' | 'still_present' | 'looks_fixed' | 'got_worse'
+    /** Performance */
+    Performance: {
+      /** Days */
+      days: number
+      /** Acknowledged */
+      acknowledged: number
+      /** Acknowledged On Time */
+      acknowledged_on_time: number
+      /** Median Ack Hours */
+      median_ack_hours: number | null
+      /** Fixes Submitted */
+      fixes_submitted: number
+      /** Fixes On Time */
+      fixes_on_time: number
+    }
     /** Point */
     Point: {
       /** Lat */
@@ -1670,6 +1871,28 @@ export interface components {
       /** Points */
       points: number
     }
+    /** SlaOut */
+    SlaOut: {
+      /**
+       * Stage
+       * @enum {string}
+       */
+      stage: 'acknowledge' | 'fix' | 'verify'
+      /**
+       * Started At
+       * Format: date-time
+       */
+      started_at: string
+      /** Due At */
+      due_at: string | null
+      /**
+       * State
+       * @enum {string}
+       */
+      state: 'on_track' | 'due_soon' | 'breached' | 'paused'
+      /** Target Hours */
+      target_hours: number
+    }
     /**
      * StaffPermissions
      * @description What the signed-in viewer may do here. The API re-checks every action.
@@ -1872,6 +2095,39 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['LoginIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MeOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  demo_login_api_v1_auth_demo_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DemoIn']
       }
     }
     responses: {
@@ -3097,6 +3353,125 @@ export interface operations {
         }
         content: {
           'application/json': number
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  board_api_v1_partner_board_get: {
+    parameters: {
+      query?: {
+        mine?: boolean
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['BoardOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  crew_api_v1_partner_crew_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CrewMember'][]
+        }
+      }
+    }
+  }
+  assign_api_v1_issues__issue_id__assign_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        issue_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AssignIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['IssueDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  bulk_api_v1_partner_bulk_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BulkIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['BulkOut']
         }
       }
       /** @description Validation Error */

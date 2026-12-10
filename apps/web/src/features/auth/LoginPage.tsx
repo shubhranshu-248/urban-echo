@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { useLogin } from '../../api/hooks'
 import { Field } from '../../components/Field'
 import { AuthCard } from './AuthCard'
+import { DemoRoles } from './DemoRoles'
 
 export function LoginPage() {
   const { t } = useTranslation()
@@ -21,34 +22,39 @@ export function LoginPage() {
   }
 
   return (
-    <AuthCard
-      title={t('auth.signInTitle')}
-      error={login.error?.message}
-      onSubmit={submit}
-      footer={
-        <>
-          {t('auth.noAccount')}{' '}
-          <Link to="/register" className="text-teal-600 underline">
-            {t('auth.goRegister')}
-          </Link>
-        </>
-      }
-    >
-      <Field label={t('auth.email')} name="email" type="email" autoComplete="email" required />
-      <Field
-        label={t('auth.password')}
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        required
-      />
-      <button
-        type="submit"
-        disabled={login.isPending}
-        className="rounded-md bg-navy-800 px-4 py-2 font-medium text-white hover:bg-navy-700 disabled:opacity-60"
+    <>
+      <AuthCard
+        title={t('auth.signInTitle')}
+        error={login.error?.message}
+        onSubmit={submit}
+        footer={
+          <>
+            {t('auth.noAccount')}{' '}
+            <Link to="/register" className="text-teal-600 underline">
+              {t('auth.goRegister')}
+            </Link>
+          </>
+        }
       >
-        {login.isPending ? t('auth.working') : t('auth.submitSignIn')}
-      </button>
-    </AuthCard>
+        <Field label={t('auth.email')} name="email" type="email" autoComplete="email" required />
+        <Field
+          label={t('auth.password')}
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+        />
+        <button
+          type="submit"
+          disabled={login.isPending}
+          className="rounded-md bg-navy-800 px-4 py-2 font-medium text-white hover:bg-navy-700 disabled:opacity-60"
+        >
+          {login.isPending ? t('auth.working') : t('auth.submitSignIn')}
+        </button>
+      </AuthCard>
+      <div className="mx-auto max-w-2xl px-4 pb-10">
+        <DemoRoles />
+      </div>
+    </>
   )
 }

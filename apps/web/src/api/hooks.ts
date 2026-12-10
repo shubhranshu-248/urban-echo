@@ -6,6 +6,7 @@ import {
   type QueryClient,
 } from '@tanstack/react-query'
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { setSignedInHint, signedInHint } from '../lib/session'
 import { api, ApiError } from './client'
 import type { components } from './schema'
@@ -88,6 +89,20 @@ export function useRegister() {
     mutationFn: (body: RegisterIn) =>
       api<Me>('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
     onSuccess: (me) => signedIn(qc, me),
+  })
+}
+
+export type DemoRole = 'moderator' | 'partner' | 'resolver'
+
+/** One-click shared demo accounts; the server lets them change only demo data. */
+export function useDemoLogin() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (role: DemoRole) => api<Me>('/auth/demo', { method: 'POST', body: JSON.stringify({ role }) }),
+    onSuccess: (me) => {
+      qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'me' })
+      signedIn(qc, me)
+    },
   })
 }
 
@@ -281,9 +296,12 @@ function useIssueMutation<B>(issueId: number, path: string, method = 'POST') {
     mutationFn: (body: B) =>
       api<IssueDetail>(`/issues/${issueId}${path}`, { method, body: JSON.stringify(body) }),
     onSuccess: (d) => {
-      qc.setQueryData(['issue', issueId], d)
+      // Staff actions are signed in, so the answer is the signed-in view of the issue.
+      qc.setQueryData(['issue', issueId, 'me'], d)
+      void qc.invalidateQueries({ queryKey: ['issue', issueId, 'public'] })
       void qc.invalidateQueries({ queryKey: ['issues'] })
       void qc.invalidateQueries({ queryKey: ['queue'] })
+      void qc.invalidateQueries({ queryKey: ['board'] })
     },
   })
 }
@@ -484,4 +502,47 @@ export function useDeleteZone() {
     onMutate: (id) => qc.setQueryData<Zone[]>(['zones'], (old) => old?.filter((z) => z.id !== id)),
     onSettled: () => void qc.invalidateQueries({ queryKey: ['zones'] }),
   })
+}
+
+// ---- partner portal and field crew ----------------------------------------------------
+
+export type Board = components['schemas']['BoardOut']
+export type BoardItem = components['schemas']['BoardItem']
+export type CrewMember = components['schemas']['CrewMember']
+export type BulkOut = components['schemas']['BulkOut']
+
+export function useBoard(mine = false) {
+  return useQuery({
+    queryKey: ['board', mine],
+    queryFn: () => api<Board>(`/partner/board${mine ? '?mine=true' : ''}`),
+    refetchInterval: 60_000,
+  })
+}
+
+export function useCrew(enabled = true) {
+  return useQuery({ queryKey: ['crew'], enabled, queryFn: () => api<CrewMember[]>('/partner/crew') })
+}
+
+export function useBulk() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { issue_ids: number[]; action: string; assignee_id?: string | null }) =>
+      api<BulkOut>('/partner/bulk', { method: 'POST', body: JSON.stringify(body) }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ['board'] })
+      void qc.invalidateQueries({ queryKey: ['crew'] })
+      void qc.invalidateQueries({ queryKey: ['issues'] })
+      void qc.invalidateQueries({ queryKey: ['issue'] })
+    },
+  })
+}
+
+/** Category display name by slug, from the cached category list. */
+export function useCategoryLabel() {
+  const categories = useCategories()
+  const { t } = useTranslation()
+  return (slug: string) => {
+    const c = categories.data?.find((x) => x.slug === slug)
+    return t(`category.${slug}`, { defaultValue: c?.name ?? slug.replaceAll('-', ' ') })
+  }
 }

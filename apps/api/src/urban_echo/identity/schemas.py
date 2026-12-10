@@ -33,6 +33,7 @@ class MeOut(BaseModel):
     email: str
     display_name: str
     role: Role
+    is_demo: bool = False
 
 
 class RoleUpdateIn(BaseModel):

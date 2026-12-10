@@ -113,6 +113,48 @@
     }
    }
   },
+  "/api/v1/auth/demo": {
+   "post": {
+    "tags": [
+     "identity"
+    ],
+    "summary": "Demo Login",
+    "description": "Sign in to a shared demo account. It can only change synthetic demo data.",
+    "operationId": "demo_login_api_v1_auth_demo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemoIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/auth/logout": {
    "post": {
     "tags": [
@@ -1923,6 +1965,169 @@
      }
     }
    }
+  },
+  "/api/v1/partner/board": {
+   "get": {
+    "tags": [
+     "partner"
+    ],
+    "summary": "Board",
+    "description": "Open work with service-level timers. `mine=true` is the field crew's job list.",
+    "operationId": "board_api_v1_partner_board_get",
+    "parameters": [
+     {
+      "name": "mine",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Mine"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BoardOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/partner/crew": {
+   "get": {
+    "tags": [
+     "partner"
+    ],
+    "summary": "Crew",
+    "operationId": "crew_api_v1_partner_crew_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CrewMember"
+         },
+         "type": "array",
+         "title": "Response Crew Api V1 Partner Crew Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/issues/{issue_id}/assign": {
+   "post": {
+    "tags": [
+     "partner"
+    ],
+    "summary": "Assign",
+    "operationId": "assign_api_v1_issues__issue_id__assign_post",
+    "parameters": [
+     {
+      "name": "issue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Issue Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssignIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IssueDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/partner/bulk": {
+   "post": {
+    "tags": [
+     "partner"
+    ],
+    "summary": "Bulk",
+    "description": "Apply one step to many issues. Each is checked and recorded on its own timeline;\none refusal does not undo the others.",
+    "operationId": "bulk_api_v1_partner_bulk_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -2132,6 +2337,103 @@
     ],
     "title": "AreaSummary"
    },
+   "AssignIn": {
+    "properties": {
+     "assignee_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assignee Id"
+     }
+    },
+    "type": "object",
+    "title": "AssignIn"
+   },
+   "AssigneeOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name"
+    ],
+    "title": "AssigneeOut"
+   },
+   "BoardItem": {
+    "properties": {
+     "issue": {
+      "$ref": "#/components/schemas/IssueSummary"
+     },
+     "assignee": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AssigneeOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "sla": {
+      "$ref": "#/components/schemas/SlaOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "issue",
+     "assignee",
+     "sla"
+    ],
+    "title": "BoardItem"
+   },
+   "BoardOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/BoardItem"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "counts": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Counts"
+     },
+     "performance": {
+      "$ref": "#/components/schemas/Performance"
+     },
+     "simulated_targets": {
+      "type": "boolean",
+      "title": "Simulated Targets",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "counts",
+     "performance"
+    ],
+    "title": "BoardOut"
+   },
    "Body_upload_evidence_api_v1_evidence_post": {
     "properties": {
      "file": {
@@ -2211,6 +2513,108 @@
      "file"
     ],
     "title": "Body_upload_evidence_api_v1_evidence_post"
+   },
+   "BulkIn": {
+    "properties": {
+     "issue_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Issue Ids"
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "acknowledge",
+       "assign",
+       "start_work"
+      ],
+      "title": "Action"
+     },
+     "assignee_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assignee Id"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "issue_ids",
+     "action"
+    ],
+    "title": "BulkIn"
+   },
+   "BulkOut": {
+    "properties": {
+     "done": {
+      "type": "integer",
+      "title": "Done"
+     },
+     "results": {
+      "items": {
+       "$ref": "#/components/schemas/BulkResult"
+      },
+      "type": "array",
+      "title": "Results"
+     }
+    },
+    "type": "object",
+    "required": [
+     "done",
+     "results"
+    ],
+    "title": "BulkOut"
+   },
+   "BulkResult": {
+    "properties": {
+     "issue_id": {
+      "type": "integer",
+      "title": "Issue Id"
+     },
+     "ok": {
+      "type": "boolean",
+      "title": "Ok"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     }
+    },
+    "type": "object",
+    "required": [
+     "issue_id",
+     "ok"
+    ],
+    "title": "BulkResult"
    },
    "CategoryIn": {
     "properties": {
@@ -2512,6 +2916,30 @@
     ],
     "title": "CategoryUpdateIn"
    },
+   "CrewMember": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "open_jobs": {
+      "type": "integer",
+      "title": "Open Jobs"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "open_jobs"
+    ],
+    "title": "CrewMember"
+   },
    "DecisionIn": {
     "properties": {
      "outcome": {
@@ -2541,6 +2969,24 @@
      "outcome"
     ],
     "title": "DecisionIn"
+   },
+   "DemoIn": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "enum": [
+       "moderator",
+       "partner",
+       "resolver"
+      ],
+      "title": "Role"
+     }
+    },
+    "type": "object",
+    "required": [
+     "role"
+    ],
+    "title": "DemoIn"
    },
    "Durability": {
     "properties": {
@@ -3340,6 +3786,11 @@
      },
      "role": {
       "$ref": "#/components/schemas/Role"
+     },
+     "is_demo": {
+      "type": "boolean",
+      "title": "Is Demo",
+      "default": false
      }
     },
     "type": "object",
@@ -3794,6 +4245,51 @@
     ],
     "title": "ObservationType",
     "description": "Upgrade U3: typed observations make community verification structured data."
+   },
+   "Performance": {
+    "properties": {
+     "days": {
+      "type": "integer",
+      "title": "Days"
+     },
+     "acknowledged": {
+      "type": "integer",
+      "title": "Acknowledged"
+     },
+     "acknowledged_on_time": {
+      "type": "integer",
+      "title": "Acknowledged On Time"
+     },
+     "median_ack_hours": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Median Ack Hours"
+     },
+     "fixes_submitted": {
+      "type": "integer",
+      "title": "Fixes Submitted"
+     },
+     "fixes_on_time": {
+      "type": "integer",
+      "title": "Fixes On Time"
+     }
+    },
+    "type": "object",
+    "required": [
+     "days",
+     "acknowledged",
+     "acknowledged_on_time",
+     "median_ack_hours",
+     "fixes_submitted",
+     "fixes_on_time"
+    ],
+    "title": "Performance"
    },
    "Point": {
     "properties": {
@@ -4504,6 +5000,59 @@
      "points"
     ],
     "title": "ScorePart"
+   },
+   "SlaOut": {
+    "properties": {
+     "stage": {
+      "type": "string",
+      "enum": [
+       "acknowledge",
+       "fix",
+       "verify"
+      ],
+      "title": "Stage"
+     },
+     "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Started At"
+     },
+     "due_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due At"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "on_track",
+       "due_soon",
+       "breached",
+       "paused"
+      ],
+      "title": "State"
+     },
+     "target_hours": {
+      "type": "integer",
+      "title": "Target Hours"
+     }
+    },
+    "type": "object",
+    "required": [
+     "stage",
+     "started_at",
+     "due_at",
+     "state",
+     "target_hours"
+    ],
+    "title": "SlaOut"
    },
    "StaffPermissions": {
     "properties": {

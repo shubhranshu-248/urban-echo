@@ -18,7 +18,9 @@
     "inbox": "Inbox",
     "inboxUnread_one": "Inbox, {{count}} unread update",
     "inboxUnread_other": "Inbox, {{count}} unread updates",
-    "places": "My places"
+    "places": "My places",
+    "field": "My jobs",
+    "demoBadge": "Demo account"
   },
   "explore": {
     "title": "What is happening in your neighbourhood",
@@ -373,7 +375,7 @@
   "workspace": {
     "title": "Workspace",
     "moderation": "Moderation",
-    "fieldwork": "Field work (simulated)",
+    "fieldwork": "Work board (simulated)",
     "users": "Users",
     "queueEmpty": "Nothing waiting. Nice.",
     "shortcuts": "Keys: J/K move · A approve · H hold · R reject · O open issue",
@@ -538,7 +540,8 @@
     "empty": "Nothing matches.",
     "keys": "↑ ↓ to move · Enter to open · Esc to close",
     "button": "Search",
-    "shortcut": "Ctrl K"
+    "shortcut": "Ctrl K",
+    "tryRole": "Try as {{role}} (demo)"
   },
   "dossier": {
     "kicker": "Urban Echo issue dossier",
@@ -617,5 +620,76 @@
     "followers_other": "{{count}} followers",
     "hint": "Get an inbox update when this issue changes.",
     "signIn": "Sign in to follow"
+  },
+  "demo": {
+    "title": "Try it as…",
+    "intro": "Explore the staff side with a shared demo account. No password needed. Demo accounts can only change labelled demo data, never real reports.",
+    "moderator": "Moderator",
+    "moderatorHint": "Review reports, confirm issues, verify fixes",
+    "partner": "Ward office",
+    "partnerHint": "Service targets, assign crews, bulk steps",
+    "resolver": "Field crew",
+    "resolverHint": "Today's jobs, directions, submit a fix",
+    "working": "Signing in…",
+    "badgeHint": "Shared demo account: it can only change demo data.",
+    "noPhotos": "Photo upload is off for demo accounts."
+  },
+  "board": {
+    "intro": "Every open job with its service target. Targets are simulated for the prototype; a real deployment would use the city's citizen charter.",
+    "breached": "Overdue",
+    "due_soon": "Due soon",
+    "on_track": "On track",
+    "paused": "Waiting for verification",
+    "perf": "Last {{days}} days: {{ackOk}} of {{ack}} acknowledged on time (median {{median}} h) · {{fixOk}} of {{fixes}} fixes submitted on time",
+    "perfNone": "No partner steps in the last {{days}} days.",
+    "stage": {
+      "acknowledge": "Acknowledge",
+      "fix": "Fix",
+      "verify": "Verify"
+    },
+    "dueIn": "due in {{time}}",
+    "overdueBy": "overdue by {{time}}",
+    "waiting": "fix claim waiting for verification",
+    "target": "Target: {{time}}",
+    "unassigned": "Unassigned",
+    "filterAll": "All",
+    "category": "Category",
+    "allCategories": "All categories",
+    "sortUrgency": "Most urgent first",
+    "sortPriority": "Highest priority first",
+    "sort": "Sort",
+    "selectAll": "Select all shown",
+    "select": "Select {{ref}}",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "clear": "Clear",
+    "assignTo": "Assign to",
+    "office": "Ward office (no crew)",
+    "apply": "Apply",
+    "bulkDone": "{{done}} of {{total}} done.",
+    "bulkRefused": "{{ref}}: {{error}}",
+    "empty": "Nothing here. Good work.",
+    "shown_one": "{{count}} job",
+    "shown_other": "{{count}} jobs",
+    "jobs_one": "{{count}} open job",
+    "jobs_other": "{{count}} open jobs"
+  },
+  "field": {
+    "title": "My jobs",
+    "intro": "Jobs assigned to you, nearest first when you share your location. Everything here is simulated for the prototype.",
+    "useLocation": "Sort by distance from me",
+    "locating": "Finding you…",
+    "away": "{{distance}} away",
+    "directions": "Directions",
+    "open": "Issue page",
+    "before": "What residents reported",
+    "noPhotos": "No photos were shared with the reports.",
+    "submitFix": "Submit fix",
+    "notePlaceholder": "What did you do? For example: filled and levelled the pothole, 2 m².",
+    "send": "Send for verification",
+    "photosNote": "After photos help residents and moderators verify the fix.",
+    "sent": "Sent. Residents have 72 hours to challenge it before a moderator verifies.",
+    "empty": "No jobs assigned to you right now.",
+    "allJobs": "Show all open field work"
   }
 }

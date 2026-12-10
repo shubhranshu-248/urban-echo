@@ -16,6 +16,7 @@ from typing import Any
 from sqlalchemy import exists, select, update
 from sqlalchemy.orm import Session
 
+from urban_echo.core import demo
 from urban_echo.core.security import hash_password
 from urban_echo.identity.models import Role, User, UserStatus
 from urban_echo.issues import service as issues
@@ -225,5 +226,24 @@ def simulate(db: Session, rng: random.Random, now: datetime | None = None) -> in
         issues.refresh(db, issue)
         # refresh stamps "now"; keep the simulated history's own last-change time.
         issue.updated_at = last_change.get(issue.id, issue.updated_at)
+    db.commit()
+    return len(todo)
+
+
+def assign_crew(db: Session) -> int:
+    """Give demo field work to the demo crews, so the crew view has jobs. Idempotent."""
+    accounts = demo.ensure_all(db)
+    crews = [accounts["resolver"].id, accounts["resolver"].id, accounts["resolver_b"].id]
+    todo = db.scalars(
+        select(Issue)
+        .where(
+            Issue.synthetic.is_(True),
+            Issue.assignee_id.is_(None),
+            Issue.status.in_([IssueStatus.ASSIGNED, IssueStatus.IN_PROGRESS]),
+        )
+        .order_by(Issue.id)
+    ).all()
+    for n, issue in enumerate(todo):
+        issue.assignee_id = crews[n % len(crews)]
     db.commit()
     return len(todo)

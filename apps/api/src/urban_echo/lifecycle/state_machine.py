@@ -109,6 +109,10 @@ def apply(
         )
     if not can_act(t, actor):
         raise TransitionError("Your role cannot take this step.")
+    if actor is not None and actor.is_demo and not issue.synthetic:
+        from urban_echo.core.demo import MESSAGE  # noqa: PLC0415
+
+        raise TransitionError(MESSAGE)
     reason = (reason or "").strip() or None
     if t.reason_required and not reason:
         raise TransitionError("Please give a reason for this step.")
@@ -124,6 +128,7 @@ def apply(
         # The fix did not hold; recurrence statistics read this from the timeline.
         issue.resolved_at = None
         issue.watch_until = None
+        issue.assignee_id = None  # the work is re-planned from the start
     db.add(
         IssueEvent(
             issue_id=issue.id,

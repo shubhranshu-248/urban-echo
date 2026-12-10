@@ -87,9 +87,20 @@ export function StaffPanel({ issue }: { issue: IssueDetail }) {
   )
 }
 
-function ResolutionForm({ issueId }: { issueId: number }) {
+/** Also used by the field crew view, where the camera opens straight away. */
+export function ResolutionForm({
+  issueId,
+  onDone,
+  camera = false,
+}: {
+  issueId: number
+  onDone?: () => void
+  /** On phones, open the rear camera directly instead of the gallery. */
+  camera?: boolean
+}) {
   const { t } = useTranslation()
   const submit = useSubmitResolution(issueId)
+  const demo = Boolean(useMe().data?.is_demo)
   const [note, setNote] = useState('')
   const [photos, setPhotos] = useState<{ id: string; url: string }[]>([])
   const [uploading, setUploading] = useState(false)
@@ -111,7 +122,7 @@ function ResolutionForm({ issueId }: { issueId: number }) {
       className="space-y-2 border-t border-navy-100 pt-4"
       onSubmit={(e) => {
         e.preventDefault()
-        submit.mutate({ note, evidence_ids: photos.map((p) => p.id) })
+        submit.mutate({ note, evidence_ids: photos.map((p) => p.id) }, { onSuccess: () => onDone?.() })
       }}
     >
       <h3 className="text-sm font-semibold">{t('actions.resolutionTitle')}</h3>
@@ -129,12 +140,14 @@ function ResolutionForm({ issueId }: { issueId: number }) {
         {photos.map((p) => (
           <img key={p.id} src={p.url} alt="" className="h-16 w-16 rounded object-cover" />
         ))}
-        {photos.length < 4 && (
+        {demo && <span className="text-xs text-navy-700">{t('demo.noPhotos')}</span>}
+        {!demo && photos.length < 4 && (
           <label className={`${btn} cursor-pointer`}>
             {uploading ? t('report.uploading') : t('report.addPhoto')}
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
+              capture={camera ? 'environment' : undefined}
               className="sr-only"
               onChange={(e) => {
                 const f = e.target.files?.[0]
