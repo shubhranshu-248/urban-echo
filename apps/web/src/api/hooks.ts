@@ -611,3 +611,58 @@ export function useLeaveCircle() {
     },
   })
 }
+
+// ---- platform: webhooks and audit --------------------------------------------------------
+
+export type Endpoint = components['schemas']['EndpointOut']
+export type Delivery = components['schemas']['DeliveryOut']
+export type AuditRow = components['schemas']['AuditRow']
+export type PlatformInfo = components['schemas']['PlatformInfo']
+
+export function usePlatformInfo() {
+  return useQuery({
+    queryKey: ['platform'],
+    queryFn: () => api<PlatformInfo>('/platform/info'),
+    staleTime: Infinity,
+  })
+}
+
+export function useEndpoints() {
+  return useQuery({ queryKey: ['webhooks'], queryFn: () => api<Endpoint[]>('/webhooks') })
+}
+
+export function useDeliveries(id: number | null) {
+  return useQuery({
+    queryKey: ['webhooks', id, 'deliveries'],
+    enabled: id !== null,
+    queryFn: () => api<Delivery[]>(`/webhooks/${id}/deliveries`),
+    refetchInterval: 15_000,
+  })
+}
+
+export function useWebhookMutations() {
+  const qc = useQueryClient()
+  const refresh = () => void qc.invalidateQueries({ queryKey: ['webhooks'] })
+  return {
+    create: useMutation({
+      mutationFn: (b: { url: string; events: string[] }) =>
+        api<Endpoint>('/webhooks', { method: 'POST', body: JSON.stringify(b) }),
+      onSuccess: refresh,
+    }),
+    remove: useMutation({
+      mutationFn: (id: number) => api<void>(`/webhooks/${id}`, { method: 'DELETE' }),
+      onSuccess: refresh,
+    }),
+    test: useMutation({
+      mutationFn: (id: number) => api<Delivery>(`/webhooks/${id}/test`, { method: 'POST' }),
+      onSuccess: refresh,
+    }),
+  }
+}
+
+export function useAudit(action: string) {
+  return useQuery({
+    queryKey: ['audit', action],
+    queryFn: () => api<AuditRow[]>(`/admin/audit${action ? `?action=${encodeURIComponent(action)}` : ''}`),
+  })
+}

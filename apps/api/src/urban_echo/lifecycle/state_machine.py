@@ -144,4 +144,7 @@ def apply(
     from urban_echo.engage import service as engage  # noqa: PLC0415 (import cycle)
 
     engage.on_status_change(db, issue, name, actor.id if actor else None, reason)
+    from urban_echo.webhooks import service as webhooks  # noqa: PLC0415 (import cycle)
+
+    webhooks.on_status_change(db, issue, name, before.value)
     return t

@@ -26,6 +26,7 @@ from urban_echo.partner.router import router as partner_router
 from urban_echo.reports.router import router as reports_router
 from urban_echo.taxonomy.router import router as taxonomy_router
 from urban_echo.transparency.router import router as transparency_router
+from urban_echo.webhooks.router import router as webhooks_router
 
 
 def create_app() -> FastAPI:
@@ -85,6 +86,7 @@ def create_app() -> FastAPI:
     api.include_router(partner_router)
     api.include_router(transparency_router)
     api.include_router(circles_router)
+    api.include_router(webhooks_router)
     app.include_router(api)
     return app
 

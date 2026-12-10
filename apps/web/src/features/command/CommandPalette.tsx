@@ -81,6 +81,7 @@ export function CommandPalette() {
         label: t('transparency.title'),
         ...go('/transparency'),
       },
+      { id: 'p-developers', group: t('palette.pages'), label: t('dev.title'), ...go('/developers') },
       { id: 'p-report', group: t('palette.pages'), label: t('nav.report'), ...go('/report') },
       ...(me
         ? [{ id: 'p-activity', group: t('palette.pages'), label: t('nav.activity'), ...go('/activity') }]

@@ -14,6 +14,8 @@ import {
 } from '../../api/hooks'
 import { StatusBadge } from '../../components/StatusBadge'
 import { WorkBoard } from '../partner/WorkBoard'
+import { AuditLog } from '../platform/AuditLog'
+import { Integrations } from '../platform/Integrations'
 import { relativeTime } from '../../lib/format'
 
 const btn =
@@ -21,7 +23,7 @@ const btn =
 const primary =
   'rounded-md bg-navy-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-navy-800 disabled:opacity-50'
 
-type Tab = 'moderation' | 'fieldwork' | 'users'
+type Tab = 'moderation' | 'fieldwork' | 'integrations' | 'audit' | 'users'
 
 export function WorkspacePage() {
   const { t } = useTranslation()
@@ -32,6 +34,8 @@ export function WorkspacePage() {
   const tabs: Tab[] = [
     ...(role === 'moderator' || role === 'admin' ? (['moderation'] as const) : []),
     ...(role === 'partner' || role === 'resolver' || role === 'admin' ? (['fieldwork'] as const) : []),
+    ...(role === 'partner' || role === 'admin' ? (['integrations'] as const) : []),
+    ...(role === 'moderator' || role === 'admin' ? (['audit'] as const) : []),
     ...(role === 'admin' ? (['users'] as const) : []),
   ]
   const tab = (tabs as string[]).includes(params.get('tab') ?? '') ? (params.get('tab') as Tab) : tabs[0]
@@ -54,6 +58,8 @@ export function WorkspacePage() {
       <div className="mt-6">
         {tab === 'moderation' && <Moderation />}
         {tab === 'fieldwork' && <WorkBoard />}
+        {tab === 'integrations' && <Integrations />}
+        {tab === 'audit' && <AuditLog />}
         {tab === 'users' && <Users myId={me.id} />}
       </div>
     </section>

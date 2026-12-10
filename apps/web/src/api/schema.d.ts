@@ -925,6 +925,115 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/platform/info': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Info */
+    get: operations['info_api_v1_platform_info_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/webhooks': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Endpoints */
+    get: operations['endpoints_api_v1_webhooks_get']
+    put?: never
+    /**
+     * Create
+     * @description Register an endpoint. Deliveries are recorded and signed, never sent (simulated).
+     */
+    post: operations['create_api_v1_webhooks_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/webhooks/{endpoint_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Remove */
+    delete: operations['remove_api_v1_webhooks__endpoint_id__delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/webhooks/{endpoint_id}/test': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Test */
+    post: operations['test_api_v1_webhooks__endpoint_id__test_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/webhooks/{endpoint_id}/deliveries': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Deliveries */
+    get: operations['deliveries_api_v1_webhooks__endpoint_id__deliveries_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/admin/audit': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Audit Log
+     * @description Append-only log of privileged actions (roles, moderation, appeals). Read-only.
+     */
+    get: operations['audit_log_api_v1_admin_audit_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -1019,6 +1128,32 @@ export interface components {
       id: string
       /** Name */
       name: string
+    }
+    /** AuditRow */
+    AuditRow: {
+      /** Id */
+      id: number
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Actor */
+      actor: string | null
+      /** Actor Role */
+      actor_role: string | null
+      /** Action */
+      action: string
+      /** Target Type */
+      target_type: string
+      /** Target Id */
+      target_id: string
+      /** Reason */
+      reason: string | null
+      /** Data */
+      data: {
+        [key: string]: unknown
+      }
     }
     /** BoardItem */
     BoardItem: {
@@ -1350,6 +1485,26 @@ export interface components {
       /** Reason */
       reason?: string | null
     }
+    /** DeliveryOut */
+    DeliveryOut: {
+      /** Id */
+      id: number
+      /** Event */
+      event: string
+      /** Payload */
+      payload: {
+        [key: string]: unknown
+      }
+      /** Signature */
+      signature: string
+      /** Status */
+      status: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+    }
     /** DemoIn */
     DemoIn: {
       /**
@@ -1376,6 +1531,33 @@ export interface components {
       held: number
       /** Rate */
       rate: number | null
+    }
+    /** EndpointIn */
+    EndpointIn: {
+      /** Url */
+      url: string
+      /** Events */
+      events: string[]
+    }
+    /** EndpointOut */
+    EndpointOut: {
+      /** Id */
+      id: number
+      /** Url */
+      url: string
+      /** Events */
+      events: string[]
+      /** Secret */
+      secret: string
+      /** Active */
+      active: boolean
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Deliveries */
+      deliveries: number
     }
     /** EvidenceOut */
     EvidenceOut: {
@@ -1867,6 +2049,18 @@ export interface components {
       fixes_submitted: number
       /** Fixes On Time */
       fixes_on_time: number
+    }
+    /** PlatformInfo */
+    PlatformInfo: {
+      /** Events */
+      events: string[]
+      /** Max Endpoints */
+      max_endpoints: number
+      /**
+       * Simulated
+       * @default true
+       */
+      simulated: boolean
     }
     /** Point */
     Point: {
@@ -4017,6 +4211,202 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['CircleDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  info_api_v1_platform_info_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlatformInfo']
+        }
+      }
+    }
+  }
+  endpoints_api_v1_webhooks_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EndpointOut'][]
+        }
+      }
+    }
+  }
+  create_api_v1_webhooks_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EndpointIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EndpointOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  remove_api_v1_webhooks__endpoint_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        endpoint_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  test_api_v1_webhooks__endpoint_id__test_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        endpoint_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DeliveryOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  deliveries_api_v1_webhooks__endpoint_id__deliveries_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        endpoint_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DeliveryOut'][]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  audit_log_api_v1_admin_audit_get: {
+    parameters: {
+      query?: {
+        action?: string | null
+        limit?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AuditRow'][]
         }
       }
       /** @description Validation Error */

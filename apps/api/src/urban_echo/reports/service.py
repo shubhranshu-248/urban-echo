@@ -171,6 +171,9 @@ def create_report(
         engage.follow(db, user.id, issue.id)
         if created_issue:
             engage.notify_zones(db, issue, user.id)
+            from urban_echo.webhooks import service as webhooks  # noqa: PLC0415
+
+            webhooks.emit(db, issue, "issue.created")
         elif not held:
             engage.notify_followers(
                 db, issue, "new_observation", user.id, {"observation": body.observation_type.value}

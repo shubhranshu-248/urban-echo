@@ -125,6 +125,9 @@ export function Layout() {
             <Link to="/transparency" className="underline">
               {t('nav.transparency')}
             </Link>
+            <Link to="/developers" className="underline">
+              {t('nav.developers')}
+            </Link>
           </span>
         </footer>
         <TabBar signedIn={Boolean(me.data)} staff={Boolean(isStaff)} crew={isCrew} />

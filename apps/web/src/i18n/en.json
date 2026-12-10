@@ -22,7 +22,8 @@
     "field": "My jobs",
     "demoBadge": "Demo account",
     "transparency": "Open data",
-    "circles": "Circles"
+    "circles": "Circles",
+    "developers": "Developers"
   },
   "explore": {
     "title": "What is happening in your neighbourhood",
@@ -405,7 +406,9 @@
     "roleReason": "Reason for change",
     "save": "Save",
     "pii": "Possible personal info: {{kinds}}",
-    "synthetic": "Synthetic"
+    "synthetic": "Synthetic",
+    "integrations": "Integrations (simulated)",
+    "audit": "Audit log"
   },
   "reasons": {
     "duplicate": "Duplicate",
@@ -782,5 +785,52 @@
     "joinPageTitle": "Join a circle",
     "joinPageIntro": "You've been invited with code {{code}}.",
     "notFound": "This circle doesn't exist or you're not a member."
+  },
+  "webhooks": {
+    "intro": "Connect a ward office system: register an https endpoint and pick events. In the prototype, deliveries are signed and recorded here but never sent over the network.",
+    "url": "Endpoint URL",
+    "events": "Events",
+    "add": "Add endpoint",
+    "none": "No endpoints yet.",
+    "secret": "Signing secret",
+    "show": "Show",
+    "hide": "Hide",
+    "test": "Send test event",
+    "remove": "Remove",
+    "deliveries_one": "{{count}} delivery",
+    "deliveries_other": "{{count}} deliveries",
+    "log": "Delivery log",
+    "logEmpty": "No deliveries yet. Change an issue's status or send a test event.",
+    "simulated": "simulated",
+    "signature": "Signature header",
+    "howTo": "How to verify",
+    "howToText": "Each delivery carries a header Urban-Echo-Signature: t=<unix time>,v1=<hex>. Compute HMAC-SHA256 of \"<t>.<raw body>\" with your secret and compare in constant time; reject timestamps older than 5 minutes."
+  },
+  "audit": {
+    "intro": "Append-only record of privileged actions: role changes, moderation decisions and appeals. Nothing here can be edited or deleted.",
+    "filter": "Filter by action",
+    "all": "All actions",
+    "when": "When",
+    "who": "Who",
+    "action": "Action",
+    "target": "Target",
+    "reason": "Reason",
+    "empty": "No entries.",
+    "system": "System"
+  },
+  "dev": {
+    "title": "Developers",
+    "intro": "Urban Echo is open by design: public data has a read API, open data downloads and an embeddable widget, and partner systems can subscribe to events. Everything below is part of the student prototype.",
+    "quickTitle": "Quick start",
+    "quickText": "Public reads need no key. Add public=1 to get the cached, signed-out view.",
+    "docs": "Interactive API reference",
+    "authTitle": "Signed-in calls",
+    "authText": "Browsers use an httpOnly session cookie. Every write must also send the header x-requested-with: urban-echo (CSRF protection). Staff actions are checked server-side against the role and the issue lifecycle.",
+    "hooksTitle": "Webhooks",
+    "hooksText": "Ward office accounts register endpoints in Workspace, Integrations. Events: {{events}}. Payloads carry the issue number, category, status, public location and priority, never residents.",
+    "endpointsTitle": "All endpoints",
+    "loading": "Loading the API description…",
+    "dataTitle": "Open data and embeds",
+    "dataText": "CSV and GeoJSON downloads and the pulse widget live in the transparency hub."
   }
 }

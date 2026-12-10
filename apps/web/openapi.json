@@ -2401,6 +2401,282 @@
      }
     }
    }
+  },
+  "/api/v1/platform/info": {
+   "get": {
+    "tags": [
+     "platform"
+    ],
+    "summary": "Info",
+    "operationId": "info_api_v1_platform_info_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlatformInfo"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/webhooks": {
+   "get": {
+    "tags": [
+     "platform"
+    ],
+    "summary": "Endpoints",
+    "operationId": "endpoints_api_v1_webhooks_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/EndpointOut"
+         },
+         "type": "array",
+         "title": "Response Endpoints Api V1 Webhooks Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "platform"
+    ],
+    "summary": "Create",
+    "description": "Register an endpoint. Deliveries are recorded and signed, never sent (simulated).",
+    "operationId": "create_api_v1_webhooks_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EndpointIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EndpointOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/webhooks/{endpoint_id}": {
+   "delete": {
+    "tags": [
+     "platform"
+    ],
+    "summary": "Remove",
+    "operationId": "remove_api_v1_webhooks__endpoint_id__delete",
+    "parameters": [
+     {
+      "name": "endpoint_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Endpoint Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/webhooks/{endpoint_id}/test": {
+   "post": {
+    "tags": [
+     "platform"
+    ],
+    "summary": "Test",
+    "operationId": "test_api_v1_webhooks__endpoint_id__test_post",
+    "parameters": [
+     {
+      "name": "endpoint_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Endpoint Id"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeliveryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/webhooks/{endpoint_id}/deliveries": {
+   "get": {
+    "tags": [
+     "platform"
+    ],
+    "summary": "Deliveries",
+    "operationId": "deliveries_api_v1_webhooks__endpoint_id__deliveries_get",
+    "parameters": [
+     {
+      "name": "endpoint_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Endpoint Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/DeliveryOut"
+         },
+         "title": "Response Deliveries Api V1 Webhooks  Endpoint Id  Deliveries Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/audit": {
+   "get": {
+    "tags": [
+     "platform"
+    ],
+    "summary": "Audit Log",
+    "description": "Append-only log of privileged actions (roles, moderation, appeals). Read-only.",
+    "operationId": "audit_log_api_v1_admin_audit_get",
+    "parameters": [
+     {
+      "name": "action",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 80
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Action"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 100,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AuditRow"
+         },
+         "title": "Response Audit Log Api V1 Admin Audit Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -2646,6 +2922,82 @@
      "name"
     ],
     "title": "AssigneeOut"
+   },
+   "AuditRow": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "actor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Actor"
+     },
+     "actor_role": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Actor Role"
+     },
+     "action": {
+      "type": "string",
+      "title": "Action"
+     },
+     "target_type": {
+      "type": "string",
+      "title": "Target Type"
+     },
+     "target_id": {
+      "type": "string",
+      "title": "Target Id"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "data": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Data"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "created_at",
+     "actor",
+     "actor_role",
+     "action",
+     "target_type",
+     "target_id",
+     "reason",
+     "data"
+    ],
+    "title": "AuditRow"
    },
    "BoardItem": {
     "properties": {
@@ -3527,6 +3879,46 @@
     ],
     "title": "DecisionIn"
    },
+   "DeliveryOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "event": {
+      "type": "string",
+      "title": "Event"
+     },
+     "payload": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Payload"
+     },
+     "signature": {
+      "type": "string",
+      "title": "Signature"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "event",
+     "payload",
+     "signature",
+     "status",
+     "created_at"
+    ],
+    "title": "DeliveryOut"
+   },
    "DemoIn": {
     "properties": {
      "role": {
@@ -3593,6 +3985,78 @@
     ],
     "title": "Durability",
     "description": "Of fixes verified at least WATCH_DAYS ago, how many stayed fixed."
+   },
+   "EndpointIn": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 10,
+      "title": "Url"
+     },
+     "events": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Events"
+     }
+    },
+    "type": "object",
+    "required": [
+     "url",
+     "events"
+    ],
+    "title": "EndpointIn"
+   },
+   "EndpointOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "events": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Events"
+     },
+     "secret": {
+      "type": "string",
+      "title": "Secret"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "deliveries": {
+      "type": "integer",
+      "title": "Deliveries"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "url",
+     "events",
+     "secret",
+     "active",
+     "created_at",
+     "deliveries"
+    ],
+    "title": "EndpointOut"
    },
    "EvidenceOut": {
     "properties": {
@@ -4880,6 +5344,32 @@
      "fixes_on_time"
     ],
     "title": "Performance"
+   },
+   "PlatformInfo": {
+    "properties": {
+     "events": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Events"
+     },
+     "max_endpoints": {
+      "type": "integer",
+      "title": "Max Endpoints"
+     },
+     "simulated": {
+      "type": "boolean",
+      "title": "Simulated",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "events",
+     "max_endpoints"
+    ],
+    "title": "PlatformInfo"
    },
    "Point": {
     "properties": {

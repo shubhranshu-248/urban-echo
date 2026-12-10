@@ -23,6 +23,8 @@ const pages = {
   circles: () => import('../features/circles/CirclesPage').then((m) => ({ Component: m.CirclesPage })),
   joinCircle: () => import('../features/circles/CirclesPage').then((m) => ({ Component: m.JoinCirclePage })),
   circle: () => import('../features/circles/CirclePage').then((m) => ({ Component: m.CirclePage })),
+  developers: () =>
+    import('../features/platform/DevelopersPage').then((m) => ({ Component: m.DevelopersPage })),
   workspace: () =>
     import('../features/workspace/WorkspacePage').then((m) => ({ Component: m.WorkspacePage })),
 }
@@ -57,6 +59,7 @@ export const router = createBrowserRouter([
       },
       { path: 'insights', lazy: pages.insights },
       { path: 'transparency', lazy: pages.transparency },
+      { path: 'developers', lazy: pages.developers },
       {
         element: <RequireAuth roles={['moderator', 'partner', 'resolver', 'admin']} />,
         children: [{ path: 'workspace', lazy: pages.workspace }],
