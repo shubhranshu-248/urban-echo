@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useHealth, useLogout, useMe, useUnread } from '../api/hooks'
@@ -95,6 +96,7 @@ export function Layout() {
         >
           {t('app.prototypeBanner')}
         </div>
+        <OfflineNote />
         <main id="main" className="flex-1">
           <Outlet />
         </main>
@@ -190,6 +192,31 @@ function InboxBell() {
         </span>
       )}
     </NavLink>
+  )
+}
+
+const subscribeOnline = (cb: () => void) => {
+  window.addEventListener('online', cb)
+  window.addEventListener('offline', cb)
+  return () => {
+    window.removeEventListener('online', cb)
+    window.removeEventListener('offline', cb)
+  }
+}
+
+/** Offline, the app keeps showing the last data it saw; say so plainly. */
+function OfflineNote() {
+  const { t } = useTranslation()
+  const online = useSyncExternalStore(
+    subscribeOnline,
+    () => navigator.onLine,
+    () => true,
+  )
+  if (online) return null
+  return (
+    <div role="status" className="bg-navy-900 px-4 py-2 text-center text-xs text-white">
+      {t('app.offline')}
+    </div>
   )
 }
 

@@ -24,6 +24,11 @@ const persister = createSyncStoragePersister({ storage: window.localStorage, key
 const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500))
 idle(() => preloadPages())
 
+// Installable and usable offline with the last data seen. Production only, so local
+// development never serves stale code.
+if (import.meta.env.PROD && 'serviceWorker' in navigator)
+  idle(() => void navigator.serviceWorker.register('/sw.js').catch(() => undefined))
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <PersistQueryClientProvider
