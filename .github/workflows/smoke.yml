@@ -1,0 +1,45 @@
+name: Production smoke and speed check
+
+# Runs after each successful Vercel deploy (and on demand). It checks that the live site
+# answers and records how fast the key reads are, so a slow deploy is caught early.
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      API: https://urban-echo-ivory.vercel.app/api/v1
+      WEB: https://urban-echo-seven.vercel.app
+    steps:
+      - name: Health and regions
+        run: |
+          curl -fsS "$API/health" | tee health.json
+          echo
+      - name: Timings (3 rounds; first may be a cold start)
+        run: |
+          for round in 1 2 3; do
+            for path in "/health" "/categories" "/issues?status=all&limit=500&public=1"; do
+              curl -s -o /dev/null -D headers.txt \
+                -w "round $round  %{http_code}  total %{time_total}s  ttfb %{time_starttransfer}s  $path\n" \
+                "$API$path"
+              grep -iE "^(server-timing|x-vercel-cache|x-vercel-id):" headers.txt | sed 's/^/    /'
+            done
+          done
+          ID=$(curl -fsS "$API/issues?status=all&limit=1&public=1" | python3 -c "import json,sys; i=json.load(sys.stdin)['items']; print(i[0]['id'] if i else '')")
+          if [ -n "$ID" ]; then
+            for round in 1 2; do
+              curl -s -o /dev/null -D headers.txt -w "issue $ID  %{http_code}  total %{time_total}s\n" "$API/issues/$ID?public=1"
+              grep -iE "^(server-timing|x-vercel-cache):" headers.txt | sed 's/^/    /'
+            done
+          fi
+      - name: Web app answers through the API rewrite
+        run: |
+          curl -fsS -o /dev/null -w "web %{http_code} %{time_total}s\n" "$WEB/"
+          curl -fsS -o /dev/null -w "web /api rewrite %{http_code} %{time_total}s\n" "$WEB/api/v1/health?public=1"
