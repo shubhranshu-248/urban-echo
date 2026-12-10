@@ -14,6 +14,7 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
+
 def include_object(obj, name, type_, reflected, compare_to):  # type: ignore[no-untyped-def]
     """Only compare objects this app owns.
 
