@@ -28,7 +28,7 @@ export function Layout() {
               <span className="block text-xs text-navy-100">{t('app.tagline')}</span>
             </span>
           </Link>
-          <nav aria-label={t('nav.menu')} className="flex flex-1 flex-wrap gap-1">
+          <nav aria-label={t('nav.menu')} className="hidden flex-1 flex-wrap gap-1 sm:flex">
             <NavLink to="/" end className={linkClass}>
               {t('nav.explore')}
             </NavLink>
@@ -49,6 +49,7 @@ export function Layout() {
               </NavLink>
             )}
           </nav>
+          <span className="flex-1 sm:hidden" />
           {me.data ? (
             <button
               type="button"
@@ -76,10 +77,72 @@ export function Layout() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
-      <footer className="border-t border-navy-100 px-4 py-4 text-center text-xs text-navy-700">
+      <footer className="border-t border-navy-100 px-4 pt-4 pb-20 text-center text-xs text-navy-700 sm:pb-4">
         <ApiStatus />
       </footer>
+      <TabBar signedIn={Boolean(me.data)} staff={Boolean(isStaff)} />
     </div>
+  )
+}
+
+const tabClass = ({ isActive }: { isActive: boolean }) =>
+  `flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
+    isActive ? 'text-teal-600' : 'text-navy-700'
+  }`
+
+/** On phones the main destinations sit under the thumb, like an installed app. */
+function TabBar({ signedIn, staff }: { signedIn: boolean; staff: boolean }) {
+  const { t } = useTranslation()
+  return (
+    <nav
+      aria-label={t('nav.menu')}
+      className="fixed inset-x-0 bottom-0 z-20 flex border-t border-navy-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+    >
+      <NavLink to="/" end className={tabClass}>
+        <span aria-hidden="true" className="text-lg leading-none">
+          ◎
+        </span>
+        {t('nav.explore')}
+      </NavLink>
+      <NavLink to="/insights" className={tabClass}>
+        <span aria-hidden="true" className="text-lg leading-none">
+          ▥
+        </span>
+        {t('nav.insights')}
+      </NavLink>
+      <NavLink to="/report" className={tabClass}>
+        <span
+          aria-hidden="true"
+          className="-mt-5 flex h-11 w-11 items-center justify-center rounded-full bg-teal-600 text-2xl leading-none text-white shadow-lg"
+        >
+          +
+        </span>
+        {t('nav.report')}
+      </NavLink>
+      {signedIn ? (
+        <NavLink to="/activity" className={tabClass}>
+          <span aria-hidden="true" className="text-lg leading-none">
+            ☰
+          </span>
+          {t('nav.activity')}
+        </NavLink>
+      ) : (
+        <NavLink to="/login" className={tabClass}>
+          <span aria-hidden="true" className="text-lg leading-none">
+            →
+          </span>
+          {t('nav.signIn')}
+        </NavLink>
+      )}
+      {staff && (
+        <NavLink to="/workspace" className={tabClass}>
+          <span aria-hidden="true" className="text-lg leading-none">
+            ▣
+          </span>
+          {t('nav.workspace')}
+        </NavLink>
+      )}
+    </nav>
   )
 }
 

@@ -365,3 +365,27 @@ export function useSetRole() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['admin-users'] }),
   })
 }
+
+// ---- Neighbourhood Pulse and the city feed -------------------------------------------
+
+export type Pulse = components['schemas']['PulseOut']
+export type ActivityItem = components['schemas']['ActivityItem']
+
+export function usePulse(area?: string) {
+  return useQuery({
+    queryKey: ['pulse', area ?? 'city'],
+    queryFn: () => api<Pulse>(area ? `/pulse?area=${encodeURIComponent(area)}` : '/pulse'),
+    staleTime: 60_000,
+    meta: { persist: true },
+  })
+}
+
+export function useActivityFeed(limit = 12) {
+  return useQuery({
+    queryKey: ['activity-feed', limit],
+    queryFn: () => api<ActivityItem[]>(`/activity?limit=${limit}`),
+    staleTime: 15_000,
+    refetchInterval: 60_000,
+    meta: { persist: true },
+  })
+}

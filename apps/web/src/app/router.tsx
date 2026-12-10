@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 import { ExplorePage } from '../features/explore/ExplorePage'
-import { ComingSoonPage, NotFoundPage } from './misc-pages'
+import { NotFoundPage } from './misc-pages'
 import { Layout } from './Layout'
 import { RequireAuth } from './RequireAuth'
 
@@ -12,6 +12,7 @@ const pages = {
   register: () => import('../features/auth/RegisterPage').then((m) => ({ Component: m.RegisterPage })),
   report: () => import('../features/report/ReportPage').then((m) => ({ Component: m.ReportPage })),
   activity: () => import('../features/activity/ActivityPage').then((m) => ({ Component: m.ActivityPage })),
+  insights: () => import('../features/insights/InsightsPage').then((m) => ({ Component: m.InsightsPage })),
   workspace: () =>
     import('../features/workspace/WorkspacePage').then((m) => ({ Component: m.WorkspacePage })),
 }
@@ -36,7 +37,7 @@ export const router = createBrowserRouter([
           { path: 'activity', lazy: pages.activity },
         ],
       },
-      { path: 'insights', element: <ComingSoonPage titleKey="nav.insights" /> },
+      { path: 'insights', lazy: pages.insights },
       {
         element: <RequireAuth roles={['moderator', 'partner', 'resolver', 'admin']} />,
         children: [{ path: 'workspace', lazy: pages.workspace }],
