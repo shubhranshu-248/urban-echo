@@ -1,7 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../../api/client'
-import { useCategories, useIssue, type IssueDetail } from '../../api/hooks'
+import {
+  useCategories,
+  useIssue,
+  useIssueSummary,
+  type IssueDetail,
+  type IssueSummary,
+} from '../../api/hooks'
 import { PriorityBreakdown } from '../../components/PriorityBreakdown'
 import { NotesSection, ResolutionCard, StaffPanel, WatchBanner } from './IssueLifecycle'
 import { ScoreBar } from '../../components/ScoreBar'
@@ -13,9 +19,10 @@ export function IssuePage() {
   const { t } = useTranslation()
   const id = Number(useParams().id)
   const issue = useIssue(id)
+  const summary = useIssueSummary(id)
   const categories = useCategories()
 
-  if (issue.isPending) return <p className="p-6">{t('common.loading')}</p>
+  if (issue.isPending) return <IssueSkeleton summary={summary} />
   if (issue.isError) {
     const missing = issue.error instanceof ApiError && issue.error.status === 404
     return (
@@ -233,5 +240,39 @@ function Timeline({ issue }: { issue: IssueDetail }) {
         ))}
       </ol>
     </section>
+  )
+}
+
+/** Paints what the map list already knows while the full history loads. */
+function IssueSkeleton({ summary }: { summary?: IssueSummary }) {
+  const { t } = useTranslation()
+  return (
+    <article className="mx-auto max-w-5xl px-4 py-8" aria-busy="true">
+      <Link to="/" className="text-sm underline">
+        ← {t('issue.back')}
+      </Link>
+      <header className="mt-3 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          {summary ? (
+            <>
+              <p className="text-sm text-navy-700">{summary.ref}</p>
+              <h1 className="mt-1 text-2xl font-semibold tracking-tight">{summary.title}</h1>
+            </>
+          ) : (
+            <div className="h-8 w-72 animate-pulse rounded bg-navy-50" />
+          )}
+          <p className="mt-2 text-sm text-navy-700">{t('common.loading')}</p>
+        </div>
+        {summary && <StatusBadge status={summary.status} />}
+      </header>
+      <div className="mt-6 grid gap-6 md:grid-cols-[3fr_2fr]">
+        <div className="space-y-3">
+          {[0, 1, 2].map((n) => (
+            <div key={n} className="h-24 animate-pulse rounded-xl bg-navy-50" />
+          ))}
+        </div>
+        <div className="h-64 animate-pulse rounded-xl bg-navy-50" />
+      </div>
+    </article>
   )
 }

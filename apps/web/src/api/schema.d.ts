@@ -1809,6 +1809,8 @@ export interface operations {
         sort?: string
         limit?: number
         offset?: number
+        /** @description Anonymous view, cacheable at the edge */
+        public?: boolean
       }
       header?: never
       path?: never
@@ -1873,7 +1875,10 @@ export interface operations {
   }
   get_issue_api_v1_issues__issue_id__get: {
     parameters: {
-      query?: never
+      query?: {
+        /** @description Anonymous view, cacheable at the edge */
+        public?: boolean
+      }
       header?: never
       path: {
         issue_id: number

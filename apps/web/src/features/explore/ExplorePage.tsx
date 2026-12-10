@@ -1,7 +1,13 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useDeferredValue, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { useCategories, useIssues, type IssueFilters, type IssueSummary } from '../../api/hooks'
+import {
+  useCategories,
+  useIssues,
+  usePrefetchIssue,
+  type IssueFilters,
+  type IssueSummary,
+} from '../../api/hooks'
 import { EvidenceLevels, IssueChips, StatusBadge } from '../../components/StatusBadge'
 import { relativeTime } from '../../lib/format'
 
@@ -22,6 +28,8 @@ export function ExplorePage() {
   const [params, setParams] = useSearchParams()
   const categories = useCategories()
   const [q, setQ] = useState(params.get('q') ?? '')
+  // Search filters the cached list as you type; the URL catches up without a reload.
+  const liveQ = useDeferredValue(q.trim())
 
   const rawStatus = params.get('status') ?? 'open'
   const filters: IssueFilters = {
@@ -29,10 +37,19 @@ export function ExplorePage() {
       ? (rawStatus as IssueFilters['status'])
       : 'open',
     category: params.get('category') ?? undefined,
-    q: params.get('q') ?? undefined,
+    q: liveQ || undefined,
     sort: params.get('sort') === 'recent' ? 'recent' : 'priority',
   }
   const issues = useIssues(filters)
+  const prefetch = usePrefetchIssue()
+
+  useEffect(() => {
+    if ((params.get('q') ?? '') === liveQ) return
+    const next = new URLSearchParams(params)
+    if (liveQ) next.set('q', liveQ)
+    else next.delete('q')
+    setParams(next, { replace: true })
+  }, [liveQ, params, setParams])
 
   function update(key: string, value: string | undefined) {
     const next = new URLSearchParams(params)
@@ -127,18 +144,12 @@ export function ExplorePage() {
             <option value="recent">{t('explore.sortRecent')}</option>
           </select>
         </label>
-        <button
-          type="submit"
-          className="rounded-md border border-navy-100 px-3 py-2 text-sm hover:bg-navy-50"
-        >
-          {t('explore.search')}
-        </button>
       </form>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[3fr_2fr]">
         <div>
           <Suspense fallback={<div className="h-[60vh] rounded-xl border border-navy-100 bg-navy-50" />}>
-            <IssueMap issues={items} onSelect={(id) => void navigate(`/issues/${id}`)} />
+            <IssueMap issues={items} onSelect={(id) => void navigate(`/issues/${id}`)} onHover={prefetch} />
           </Suspense>
           <p className="mt-2 text-xs text-navy-700">{t('explore.mapHint')}</p>
         </div>
@@ -152,7 +163,7 @@ export function ExplorePage() {
               </span>
             )}
           </h2>
-          {issues.isPending && <p className="mt-3 text-sm">{t('common.loading')}</p>}
+          {issues.isPending && <ListSkeleton label={t('common.loading')} />}
           {issues.isError && (
             <p className="mt-3 text-sm text-amber-600">
               {t('common.error')}{' '}
@@ -168,7 +179,12 @@ export function ExplorePage() {
           )}
           <ul className="mt-3 max-h-[60vh] space-y-2 overflow-y-auto pr-1">
             {items.map((i) => (
-              <IssueCard key={i.id} issue={i} category={catName(i.category_id)} />
+              <IssueCard
+                key={i.id}
+                issue={i}
+                category={catName(i.category_id)}
+                onIntent={() => prefetch(i.id)}
+              />
             ))}
           </ul>
         </div>
@@ -191,11 +207,29 @@ export function ExplorePage() {
   )
 }
 
-function IssueCard({ issue, category }: { issue: IssueSummary; category: string }) {
+function ListSkeleton({ label }: { label: string }) {
+  return (
+    <ul className="mt-3 space-y-2" aria-busy="true" aria-label={label}>
+      {[0, 1, 2, 3, 4].map((n) => (
+        <li key={n} className="h-20 animate-pulse rounded-xl border border-navy-100 bg-navy-50" />
+      ))}
+    </ul>
+  )
+}
+
+function IssueCard({
+  issue,
+  category,
+  onIntent,
+}: {
+  issue: IssueSummary
+  category: string
+  onIntent: () => void
+}) {
   const { t } = useTranslation()
   return (
-    <li className="rounded-xl border border-navy-100 bg-white p-3 hover:border-navy-700">
-      <Link to={`/issues/${issue.id}`} className="block">
+    <li className="rounded-xl border border-navy-100 bg-white p-3 transition-colors hover:border-navy-700">
+      <Link to={`/issues/${issue.id}`} className="block" onMouseEnter={onIntent} onFocus={onIntent}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-medium">{issue.title}</span>
           <StatusBadge status={issue.status} />

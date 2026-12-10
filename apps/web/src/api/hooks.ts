@@ -1,4 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query'
+import { useMemo } from 'react'
+import { setSignedInHint, signedInHint } from '../lib/session'
 import { api, ApiError } from './client'
 import type { components } from './schema'
 
@@ -10,7 +18,7 @@ export type LoginIn = components['schemas']['LoginIn']
 export function useHealth() {
   return useQuery({
     queryKey: ['health'],
-    queryFn: () => api<{ status: string; version: string }>('/health'),
+    queryFn: () => api<{ status: string; version: string }>('/health?public=1'),
     staleTime: 60_000,
     retry: 1,
   })
@@ -22,9 +30,14 @@ export function useMe() {
     queryKey: ['me'],
     queryFn: async () => {
       try {
-        return await api<Me>('/me')
+        const me = await api<Me>('/me')
+        setSignedInHint(true)
+        return me
       } catch (e) {
-        if (e instanceof ApiError && e.status === 401) return null
+        if (e instanceof ApiError && e.status === 401) {
+          setSignedInHint(false)
+          return null
+        }
         throw e
       }
     },
@@ -32,11 +45,27 @@ export function useMe() {
   })
 }
 
+/**
+ * Whose view of the data to ask for. Signed-out visitors get the public view, which the
+ * CDN caches; until /me answers, a remembered hint decides so nothing waits on it.
+ */
+export function useViewer(): 'public' | 'me' {
+  const me = useMe()
+  if (me.data === undefined) return signedInHint() ? 'me' : 'public'
+  return me.data ? 'me' : 'public'
+}
+
+function withViewer(path: string, viewer: 'public' | 'me') {
+  if (viewer === 'me') return path
+  return path + (path.includes('?') ? '&' : '?') + 'public=1'
+}
+
 export function useCategories() {
   return useQuery({
     queryKey: ['categories'],
     queryFn: () => api<Category[]>('/categories'),
     staleTime: 10 * 60_000,
+    meta: { persist: true },
   })
 }
 
@@ -44,8 +73,13 @@ export function useLogin() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (body: LoginIn) => api<Me>('/auth/login', { method: 'POST', body: JSON.stringify(body) }),
-    onSuccess: (me) => qc.setQueryData(['me'], me),
+    onSuccess: (me) => signedIn(qc, me),
   })
+}
+
+function signedIn(qc: QueryClient, me: Me) {
+  setSignedInHint(true)
+  qc.setQueryData(['me'], me)
 }
 
 export function useRegister() {
@@ -53,7 +87,7 @@ export function useRegister() {
   return useMutation({
     mutationFn: (body: RegisterIn) =>
       api<Me>('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
-    onSuccess: (me) => qc.setQueryData(['me'], me),
+    onSuccess: (me) => signedIn(qc, me),
   })
 }
 
@@ -62,7 +96,9 @@ export function useLogout() {
   return useMutation({
     mutationFn: () => api<void>('/auth/logout', { method: 'POST' }),
     onSuccess: () => {
+      setSignedInHint(false)
       qc.setQueryData(['me'], null)
+      qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'me' })
       void qc.invalidateQueries()
     },
   })
@@ -90,27 +126,84 @@ export type IssueFilters = {
   sort?: 'priority' | 'recent'
 }
 
-export function useIssues(filters: IssueFilters) {
-  const params = new URLSearchParams({
-    status: filters.status,
-    limit: '500',
-    sort: filters.sort ?? 'priority',
-  })
-  if (filters.category) params.append('category', filters.category)
-  if (filters.q) params.set('q', filters.q)
+const OPEN = new Set([
+  'submitted',
+  'under_review',
+  'confirmed',
+  'acknowledged',
+  'assigned',
+  'in_progress',
+  'resolution_submitted',
+])
+const RESOLVED = new Set(['verified_resolved', 'watching', 'closed'])
+
+export function inStatusGroup(status: string, group: IssueFilters['status']) {
+  if (group === 'open') return OPEN.has(status)
+  if (group === 'resolved') return RESOLVED.has(status)
+  return status !== 'rejected'
+}
+
+/**
+ * Every visible issue, fetched once and kept warm. Filters, search and sorting then run
+ * in the browser, so changing them is instant instead of a network round trip.
+ */
+export function useAllIssues() {
+  const viewer = useViewer()
   return useQuery({
-    queryKey: ['issues', filters],
-    queryFn: () => api<IssuePage>(`/issues?${params.toString()}`),
+    queryKey: ['issues', viewer],
+    queryFn: () => api<IssuePage>(withViewer('/issues?status=all&limit=500', viewer)),
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
+    meta: { persist: viewer === 'public' },
   })
 }
 
+export function useIssues(filters: IssueFilters) {
+  const all = useAllIssues()
+  const data = useMemo(() => {
+    if (!all.data) return undefined
+    const q = filters.q?.trim().toLowerCase()
+    const items = all.data.items.filter(
+      (i) =>
+        inStatusGroup(i.status, filters.status) &&
+        (!filters.category || i.category_slug === filters.category) &&
+        (!q || i.title.toLowerCase().includes(q) || i.ref.toLowerCase().includes(q)),
+    )
+    items.sort((a, b) =>
+      filters.sort === 'recent'
+        ? b.updated_at.localeCompare(a.updated_at) || b.id - a.id
+        : b.priority - a.priority || b.updated_at.localeCompare(a.updated_at) || b.id - a.id,
+    )
+    return { items, total: items.length }
+  }, [all.data, filters.status, filters.category, filters.q, filters.sort])
+  return { ...all, data }
+}
+
+function issueQuery(id: number, viewer: 'public' | 'me') {
+  return {
+    queryKey: ['issue', id, viewer],
+    queryFn: () => api<IssueDetail>(withViewer(`/issues/${id}`, viewer)),
+    staleTime: 15_000,
+    meta: { persist: viewer === 'public' },
+  }
+}
+
 export function useIssue(id: number) {
-  return useQuery({
-    queryKey: ['issue', id],
-    queryFn: () => api<IssueDetail>(`/issues/${id}`),
-    enabled: Number.isFinite(id),
-  })
+  const viewer = useViewer()
+  return useQuery({ ...issueQuery(id, viewer), enabled: Number.isFinite(id) })
+}
+
+/** What the list already knows about an issue, to paint its page before details arrive. */
+export function useIssueSummary(id: number): IssueSummary | undefined {
+  const all = useAllIssues()
+  return all.data?.items.find((i) => i.id === id)
+}
+
+/** Warm an issue page on hover or focus, so the click feels instant. */
+export function usePrefetchIssue() {
+  const qc = useQueryClient()
+  const viewer = useViewer()
+  return (id: number) => void qc.prefetchQuery(issueQuery(id, viewer))
 }
 
 /** Scored match candidates. Pass the draft description to use the text signal too. */
@@ -125,6 +218,7 @@ export function useNearby(
     queryKey: ['nearby', point, categoryId, q],
     enabled: enabled && point !== null && categoryId !== null,
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
     queryFn: () => {
       const p = new URLSearchParams({ lat: String(point!.lat), lng: String(point!.lng) })
       p.set('category_id', String(categoryId))

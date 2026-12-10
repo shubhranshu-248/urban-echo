@@ -3,7 +3,7 @@
 import os
 import time
 
-from fastapi import APIRouter, Depends, FastAPI
+from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -47,7 +47,13 @@ def create_app() -> FastAPI:
     api = APIRouter(prefix="/api/v1")
 
     @api.get("/health", tags=["system"])
-    def health(db: Session = Depends(get_db)) -> dict[str, str]:
+    def health(
+        request: Request, response: Response, db: Session = Depends(get_db)
+    ) -> dict[str, str]:
+        # The footer's status dot asks with ?public=1; a short edge cache keeps page views
+        # from waking the database just to say "ok". Monitoring calls stay uncached.
+        if perf.wants_public(request):
+            perf.cache_public(response, "max-age=30, stale-while-revalidate=300")
         start = time.perf_counter()
         db.execute(text("SELECT 1"))
         return {

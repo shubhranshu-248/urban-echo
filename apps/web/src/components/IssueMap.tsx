@@ -22,17 +22,22 @@ const OPEN = [
 export function IssueMap({
   issues,
   onSelect,
+  onHover,
   className = 'h-[60vh] w-full',
 }: {
   issues: IssueSummary[]
   onSelect: (id: number) => void
+  /** Called when the pointer rests on an issue, e.g. to prefetch its page. */
+  onHover?: (id: number) => void
   className?: string
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MLMap | null>(null)
   const selectRef = useRef(onSelect)
+  const hoverRef = useRef(onHover)
   useEffect(() => {
     selectRef.current = onSelect
+    hoverRef.current = onHover
   })
 
   useEffect(() => {
@@ -76,6 +81,10 @@ export function IssueMap({
       map.on('click', 'issue-points', (e) => {
         const id = e.features?.[0]?.properties?.id as number | undefined
         if (id !== undefined) selectRef.current(Number(id))
+      })
+      map.on('mouseenter', 'issue-points', (e) => {
+        const id = e.features?.[0]?.properties?.id as number | undefined
+        if (id !== undefined) hoverRef.current?.(Number(id))
       })
       map.on('click', 'clusters', (e) => {
         const f = e.features?.[0]

@@ -1,14 +1,24 @@
 import { createBrowserRouter } from 'react-router'
-import { ActivityPage } from '../features/activity/ActivityPage'
-import { LoginPage } from '../features/auth/LoginPage'
-import { RegisterPage } from '../features/auth/RegisterPage'
 import { ExplorePage } from '../features/explore/ExplorePage'
-import { IssuePage } from '../features/issue/IssuePage'
-import { ReportPage } from '../features/report/ReportPage'
-import { WorkspacePage } from '../features/workspace/WorkspacePage'
 import { ComingSoonPage, NotFoundPage } from './misc-pages'
 import { Layout } from './Layout'
 import { RequireAuth } from './RequireAuth'
+
+// Each page beyond the map is its own chunk, so the first paint downloads only what
+// it shows. Once the browser is idle every chunk is fetched, so later clicks don't wait.
+const pages = {
+  issue: () => import('../features/issue/IssuePage').then((m) => ({ Component: m.IssuePage })),
+  login: () => import('../features/auth/LoginPage').then((m) => ({ Component: m.LoginPage })),
+  register: () => import('../features/auth/RegisterPage').then((m) => ({ Component: m.RegisterPage })),
+  report: () => import('../features/report/ReportPage').then((m) => ({ Component: m.ReportPage })),
+  activity: () => import('../features/activity/ActivityPage').then((m) => ({ Component: m.ActivityPage })),
+  workspace: () =>
+    import('../features/workspace/WorkspacePage').then((m) => ({ Component: m.WorkspacePage })),
+}
+
+export function preloadPages() {
+  for (const load of Object.values(pages)) void load()
+}
 
 export const router = createBrowserRouter([
   {
@@ -16,20 +26,20 @@ export const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { index: true, element: <ExplorePage /> },
-      { path: 'issues/:id', element: <IssuePage /> },
-      { path: 'login', element: <LoginPage /> },
-      { path: 'register', element: <RegisterPage /> },
+      { path: 'issues/:id', lazy: pages.issue },
+      { path: 'login', lazy: pages.login },
+      { path: 'register', lazy: pages.register },
       {
         element: <RequireAuth />,
         children: [
-          { path: 'report', element: <ReportPage /> },
-          { path: 'activity', element: <ActivityPage /> },
+          { path: 'report', lazy: pages.report },
+          { path: 'activity', lazy: pages.activity },
         ],
       },
       { path: 'insights', element: <ComingSoonPage titleKey="nav.insights" /> },
       {
         element: <RequireAuth roles={['moderator', 'partner', 'resolver', 'admin']} />,
-        children: [{ path: 'workspace', element: <WorkspacePage /> }],
+        children: [{ path: 'workspace', lazy: pages.workspace }],
       },
       { path: '*', element: <NotFoundPage /> },
     ],
