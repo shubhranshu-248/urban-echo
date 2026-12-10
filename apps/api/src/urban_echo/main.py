@@ -1,0 +1,51 @@
+"""Urban Echo API entry point."""
+
+from fastapi import APIRouter, Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from urban_echo import __version__
+from urban_echo.core.config import get_settings
+from urban_echo.core.csrf import csrf_middleware
+from urban_echo.core.db import get_db
+from urban_echo.geo.router import router as geo_router
+from urban_echo.identity.router import router as identity_router
+from urban_echo.taxonomy.router import router as taxonomy_router
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    app = FastAPI(
+        title="Urban Echo API",
+        version=__version__,
+        description="Neighbourhood intelligence platform. Student prototype: partner and "
+        "municipal actions are simulated unless stated otherwise.",
+        docs_url="/api/docs",
+        openapi_url="/api/openapi.json",
+        redoc_url=None,
+    )
+    app.middleware("http")(csrf_middleware)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["content-type", "x-requested-with", "idempotency-key"],
+    )
+
+    api = APIRouter(prefix="/api/v1")
+
+    @api.get("/health", tags=["system"])
+    def health(db: Session = Depends(get_db)) -> dict[str, str]:
+        db.execute(text("SELECT 1"))
+        return {"status": "ok", "version": __version__, "env": settings.env}
+
+    api.include_router(identity_router)
+    api.include_router(taxonomy_router)
+    api.include_router(geo_router)
+    app.include_router(api)
+    return app
+
+
+app = create_app()

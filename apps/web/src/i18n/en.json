@@ -1,0 +1,70 @@
+{
+  "app": {
+    "name": "Urban Echo",
+    "tagline": "Neighbourhood intelligence",
+    "prototypeBanner": "Student prototype. Partner and municipal actions shown here are simulated; Urban Echo is not an official government channel and does not replace emergency services.",
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "explore": "Explore",
+    "report": "Report",
+    "activity": "My activity",
+    "insights": "Insights",
+    "workspace": "Workspace",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "menu": "Main navigation"
+  },
+  "explore": {
+    "title": "What is happening in your neighbourhood",
+    "intro": "Urban Echo connects observations from residents into shared issue histories: what has been reported, what keeps coming back, and whether a claimed fix is supported by evidence.",
+    "comingSoon": "The map and issue feed arrive in the next milestone.",
+    "categoriesTitle": "What you can report",
+    "loopTitle": "How it works",
+    "loop": {
+      "observe": "Observe: you report what you see, with a pin and an optional photo.",
+      "connect": "Connect: related reports are linked, never deleted.",
+      "understand": "Understand: severity, age and recurrence explain priority.",
+      "verify": "Verify: a fix counts only when evidence and residents back it."
+    }
+  },
+  "auth": {
+    "signInTitle": "Sign in",
+    "registerTitle": "Create an account",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 10 characters.",
+    "displayName": "Display name",
+    "displayNameHint": "Shown publicly next to your contributions. Your email never is.",
+    "submitSignIn": "Sign in",
+    "submitRegister": "Create account",
+    "noAccount": "New here?",
+    "haveAccount": "Already have an account?",
+    "goRegister": "Create an account",
+    "goSignIn": "Sign in",
+    "working": "Please wait…"
+  },
+  "activity": {
+    "title": "My activity",
+    "signedInAs": "Signed in as {{name}} ({{role}})",
+    "empty": "Your reports and followed issues will appear here."
+  },
+  "roles": {
+    "resident": "Resident",
+    "moderator": "Moderator",
+    "partner": "Partner (simulated)",
+    "resolver": "Resolver (simulated)",
+    "admin": "Administrator"
+  },
+  "status": {
+    "apiOk": "Service online",
+    "apiDown": "Service unreachable"
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Something went wrong. Please try again.",
+    "notFound": "Page not found",
+    "backHome": "Back to Explore",
+    "comingSoon": "Coming in a later milestone."
+  }
+}

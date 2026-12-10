@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: urban
+          POSTGRES_PASSWORD: urban
+          POSTGRES_DB: urban_echo_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U urban" --health-interval 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      UE_TEST_DATABASE_URL: postgresql+psycopg://urban:urban@localhost:5432/urban_echo_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy src scripts
+      - run: uv run pytest -q
+      - name: Migrations match the models
+        env:
+          UE_DATABASE_URL: postgresql+psycopg://urban:urban@localhost:5432/urban_echo_test
+        run: uv run alembic upgrade head && uv run alembic check
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
