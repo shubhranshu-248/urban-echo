@@ -546,3 +546,17 @@ export function useCategoryLabel() {
     return t(`category.${slug}`, { defaultValue: c?.name ?? slug.replaceAll('-', ' ') })
   }
 }
+
+// ---- transparency hub --------------------------------------------------------------------
+
+export type Scorecard = components['schemas']['ScorecardOut']
+export type CategoryScore = components['schemas']['CategoryScore']
+
+export function useScorecard() {
+  return useQuery({
+    queryKey: ['scorecard'],
+    queryFn: () => api<Scorecard>('/transparency/scorecard'),
+    staleTime: 5 * 60_000,
+    meta: { persist: true },
+  })
+}

@@ -2128,6 +2128,58 @@
      }
     }
    }
+  },
+  "/api/v1/transparency/scorecard": {
+   "get": {
+    "tags": [
+     "transparency"
+    ],
+    "summary": "Scorecard",
+    "description": "How each service is doing against its (simulated) targets, from public issues.",
+    "operationId": "scorecard_api_v1_transparency_scorecard_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScorecardOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/open-data/issues.csv": {
+   "get": {
+    "tags": [
+     "transparency"
+    ],
+    "summary": "Issues Csv",
+    "description": "Public issues as CSV (CC BY 4.0). No reporters, no free text.",
+    "operationId": "issues_csv_api_v1_open_data_issues_csv_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
+  "/api/v1/open-data/issues.geojson": {
+   "get": {
+    "tags": [
+     "transparency"
+    ],
+    "summary": "Issues Geojson",
+    "description": "Public issues as GeoJSON points (CC BY 4.0).",
+    "operationId": "issues_geojson_api_v1_open_data_issues_geojson_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     }
+    }
+   }
   }
  },
  "components": {
@@ -2818,6 +2870,99 @@
      "median_age_days"
     ],
     "title": "CategoryPulse"
+   },
+   "CategoryScore": {
+    "properties": {
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "targets": {
+      "$ref": "#/components/schemas/Targets"
+     },
+     "open": {
+      "type": "integer",
+      "title": "Open"
+     },
+     "median_open_age_days": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Median Open Age Days"
+     },
+     "recurring_open": {
+      "type": "integer",
+      "title": "Recurring Open"
+     },
+     "acknowledged": {
+      "type": "integer",
+      "title": "Acknowledged"
+     },
+     "acknowledged_on_time": {
+      "type": "integer",
+      "title": "Acknowledged On Time"
+     },
+     "median_ack_hours": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Median Ack Hours"
+     },
+     "fixes_verified": {
+      "type": "integer",
+      "title": "Fixes Verified"
+     },
+     "median_days_to_verified_fix": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Median Days To Verified Fix"
+     },
+     "durability_tested": {
+      "type": "integer",
+      "title": "Durability Tested"
+     },
+     "durability_held": {
+      "type": "integer",
+      "title": "Durability Held"
+     }
+    },
+    "type": "object",
+    "required": [
+     "slug",
+     "name",
+     "targets",
+     "open",
+     "median_open_age_days",
+     "recurring_open",
+     "acknowledged",
+     "acknowledged_on_time",
+     "median_ack_hours",
+     "fixes_verified",
+     "median_days_to_verified_fix",
+     "durability_tested",
+     "durability_held"
+    ],
+    "title": "CategoryScore"
    },
    "CategoryUpdateIn": {
     "properties": {
@@ -5001,6 +5146,48 @@
     ],
     "title": "ScorePart"
    },
+   "ScorecardOut": {
+    "properties": {
+     "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Generated At"
+     },
+     "window_days": {
+      "type": "integer",
+      "title": "Window Days"
+     },
+     "durability_after_days": {
+      "type": "integer",
+      "title": "Durability After Days"
+     },
+     "categories": {
+      "items": {
+       "$ref": "#/components/schemas/CategoryScore"
+      },
+      "type": "array",
+      "title": "Categories"
+     },
+     "synthetic_share": {
+      "type": "number",
+      "title": "Synthetic Share"
+     },
+     "simulated_targets": {
+      "type": "boolean",
+      "title": "Simulated Targets"
+     }
+    },
+    "type": "object",
+    "required": [
+     "generated_at",
+     "window_days",
+     "durability_after_days",
+     "categories",
+     "synthetic_share",
+     "simulated_targets"
+    ],
+    "title": "ScorecardOut"
+   },
    "SlaOut": {
     "properties": {
      "stage": {
@@ -5098,6 +5285,24 @@
      "closed"
     ],
     "title": "SweepOut"
+   },
+   "Targets": {
+    "properties": {
+     "ack_hours": {
+      "type": "integer",
+      "title": "Ack Hours"
+     },
+     "fix_days": {
+      "type": "integer",
+      "title": "Fix Days"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ack_hours",
+     "fix_days"
+    ],
+    "title": "Targets"
    },
    "TimelineEvent": {
     "properties": {

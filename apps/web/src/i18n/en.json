@@ -20,7 +20,8 @@
     "inboxUnread_other": "Inbox, {{count}} unread updates",
     "places": "My places",
     "field": "My jobs",
-    "demoBadge": "Demo account"
+    "demoBadge": "Demo account",
+    "transparency": "Open data"
   },
   "explore": {
     "title": "What is happening in your neighbourhood",
@@ -691,5 +692,43 @@
     "sent": "Sent. Residents have 72 hours to challenge it before a moderator verifies.",
     "empty": "No jobs assigned to you right now.",
     "allJobs": "Show all open field work"
+  },
+  "transparency": {
+    "title": "Transparency hub",
+    "intro": "How each service is doing, counted from public issues only, plus the data itself for anyone to check or reuse. No resident is ever identified.",
+    "scoreTitle": "Service scorecards",
+    "scoreNote": "Last {{days}} days. Targets are simulated for the prototype; a real deployment would publish the city's own citizen-charter targets.",
+    "service": "Service",
+    "open": "Open now",
+    "openSub": "median {{days}} d old",
+    "ackOnTime": "Acknowledged on time",
+    "ackTarget": "target {{hours}} h",
+    "fixTime": "Time to a verified fix",
+    "fixTarget": "target {{days}} d after acknowledgment",
+    "held": "Fixes that held",
+    "heldSub": "not reopened within {{days}} d",
+    "none": "–",
+    "ofN": "{{x}} of {{n}}",
+    "days": "{{n}} d",
+    "recurring_one": "{{count}} recurring",
+    "recurring_other": "{{count}} recurring",
+    "dataTitle": "Open data",
+    "dataIntro": "Every public issue as CSV or GeoJSON, licensed CC BY 4.0. Each row has the issue number, category, status, public location (approximate for sensitive categories), report and recurrence counts, dates, and whether it is synthetic demo data. There are no reporters, names or free text.",
+    "csv": "Download CSV",
+    "geojson": "Download GeoJSON",
+    "embedTitle": "Put the pulse on your website",
+    "embedIntro": "Resident associations, newspapers and ward offices can embed a live summary. It shows only public aggregates.",
+    "copy": "Copy code",
+    "copied": "Copied",
+    "embedLabel": "Code to embed the widget",
+    "preview": "Widget preview"
+  },
+  "embed": {
+    "title": "Urban Echo · Nagpur",
+    "open": "open issues",
+    "verified": "fixes verified, 30 d",
+    "held": "fixes held",
+    "more": "See the map",
+    "demo": "Demo data"
   }
 }

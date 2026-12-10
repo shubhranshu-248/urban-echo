@@ -75,6 +75,12 @@ export function CommandPalette() {
     const pages: Item[] = [
       { id: 'p-explore', group: t('palette.pages'), label: t('nav.explore'), ...go('/') },
       { id: 'p-insights', group: t('palette.pages'), label: t('nav.insights'), ...go('/insights') },
+      {
+        id: 'p-transparency',
+        group: t('palette.pages'),
+        label: t('transparency.title'),
+        ...go('/transparency'),
+      },
       { id: 'p-report', group: t('palette.pages'), label: t('nav.report'), ...go('/report') },
       ...(me
         ? [{ id: 'p-activity', group: t('palette.pages'), label: t('nav.activity'), ...go('/activity') }]

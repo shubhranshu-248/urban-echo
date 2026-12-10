@@ -115,7 +115,12 @@ export function Layout() {
           <Outlet />
         </main>
         <footer className="border-t border-navy-100 px-4 pt-4 pb-20 text-center text-xs text-navy-700 sm:pb-4 print:hidden">
-          <ApiStatus />
+          <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <ApiStatus />
+            <Link to="/transparency" className="underline">
+              {t('nav.transparency')}
+            </Link>
+          </span>
         </footer>
         <TabBar signedIn={Boolean(me.data)} staff={Boolean(isStaff)} crew={isCrew} />
         <CommandPalette />

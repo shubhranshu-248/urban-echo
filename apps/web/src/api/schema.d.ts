@@ -776,6 +776,66 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/transparency/scorecard': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Scorecard
+     * @description How each service is doing against its (simulated) targets, from public issues.
+     */
+    get: operations['scorecard_api_v1_transparency_scorecard_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/open-data/issues.csv': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Issues Csv
+     * @description Public issues as CSV (CC BY 4.0). No reporters, no free text.
+     */
+    get: operations['issues_csv_api_v1_open_data_issues_csv_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/open-data/issues.geojson': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Issues Geojson
+     * @description Public issues as GeoJSON points (CC BY 4.0).
+     */
+    get: operations['issues_geojson_api_v1_open_data_issues_geojson_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -1029,6 +1089,34 @@ export interface components {
       open: number
       /** Median Age Days */
       median_age_days: number | null
+    }
+    /** CategoryScore */
+    CategoryScore: {
+      /** Slug */
+      slug: string
+      /** Name */
+      name: string
+      targets: components['schemas']['Targets']
+      /** Open */
+      open: number
+      /** Median Open Age Days */
+      median_open_age_days: number | null
+      /** Recurring Open */
+      recurring_open: number
+      /** Acknowledged */
+      acknowledged: number
+      /** Acknowledged On Time */
+      acknowledged_on_time: number
+      /** Median Ack Hours */
+      median_ack_hours: number | null
+      /** Fixes Verified */
+      fixes_verified: number
+      /** Median Days To Verified Fix */
+      median_days_to_verified_fix: number | null
+      /** Durability Tested */
+      durability_tested: number
+      /** Durability Held */
+      durability_held: number
     }
     /** CategoryUpdateIn */
     CategoryUpdateIn: {
@@ -1871,6 +1959,24 @@ export interface components {
       /** Points */
       points: number
     }
+    /** ScorecardOut */
+    ScorecardOut: {
+      /**
+       * Generated At
+       * Format: date-time
+       */
+      generated_at: string
+      /** Window Days */
+      window_days: number
+      /** Durability After Days */
+      durability_after_days: number
+      /** Categories */
+      categories: components['schemas']['CategoryScore'][]
+      /** Synthetic Share */
+      synthetic_share: number
+      /** Simulated Targets */
+      simulated_targets: boolean
+    }
     /** SlaOut */
     SlaOut: {
       /**
@@ -1911,6 +2017,13 @@ export interface components {
     SweepOut: {
       /** Closed */
       closed: number
+    }
+    /** Targets */
+    Targets: {
+      /** Ack Hours */
+      ack_hours: number
+      /** Fix Days */
+      fix_days: number
     }
     /** TimelineEvent */
     TimelineEvent: {
@@ -3482,6 +3595,62 @@ export interface operations {
         content: {
           'application/json': components['schemas']['HTTPValidationError']
         }
+      }
+    }
+  }
+  scorecard_api_v1_transparency_scorecard_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ScorecardOut']
+        }
+      }
+    }
+  }
+  issues_csv_api_v1_open_data_issues_csv_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  issues_geojson_api_v1_open_data_issues_geojson_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
     }
   }

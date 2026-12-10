@@ -17,6 +17,9 @@ const pages = {
   inbox: () => import('../features/inbox/InboxPage').then((m) => ({ Component: m.InboxPage })),
   places: () => import('../features/places/PlacesPage').then((m) => ({ Component: m.PlacesPage })),
   field: () => import('../features/field/FieldPage').then((m) => ({ Component: m.FieldPage })),
+  transparency: () =>
+    import('../features/transparency/TransparencyPage').then((m) => ({ Component: m.TransparencyPage })),
+  embed: () => import('../features/transparency/EmbedPage').then((m) => ({ Component: m.EmbedPage })),
   workspace: () =>
     import('../features/workspace/WorkspacePage').then((m) => ({ Component: m.WorkspacePage })),
 }
@@ -26,6 +29,8 @@ export function preloadPages() {
 }
 
 export const router = createBrowserRouter([
+  // Embeddable widget: no site chrome, safe to frame (see vercel.json).
+  { path: '/embed', lazy: pages.embed },
   {
     path: '/',
     element: <Layout />,
@@ -45,6 +50,7 @@ export const router = createBrowserRouter([
         ],
       },
       { path: 'insights', lazy: pages.insights },
+      { path: 'transparency', lazy: pages.transparency },
       {
         element: <RequireAuth roles={['moderator', 'partner', 'resolver', 'admin']} />,
         children: [{ path: 'workspace', lazy: pages.workspace }],
