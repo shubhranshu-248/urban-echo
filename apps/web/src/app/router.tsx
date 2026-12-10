@@ -3,6 +3,8 @@ import { ActivityPage } from '../features/activity/ActivityPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
 import { ExplorePage } from '../features/explore/ExplorePage'
+import { IssuePage } from '../features/issue/IssuePage'
+import { ReportPage } from '../features/report/ReportPage'
 import { ComingSoonPage, NotFoundPage } from './misc-pages'
 import { Layout } from './Layout'
 import { RequireAuth } from './RequireAuth'
@@ -13,12 +15,13 @@ export const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { index: true, element: <ExplorePage /> },
+      { path: 'issues/:id', element: <IssuePage /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },
       {
         element: <RequireAuth />,
         children: [
-          { path: 'report', element: <ComingSoonPage titleKey="nav.report" /> },
+          { path: 'report', element: <ReportPage /> },
           { path: 'activity', element: <ActivityPage /> },
         ],
       },

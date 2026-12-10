@@ -176,6 +176,125 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/issues': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Issues */
+    get: operations['list_issues_api_v1_issues_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/issues/nearby': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Nearby */
+    get: operations['nearby_api_v1_issues_nearby_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/issues/{issue_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get Issue */
+    get: operations['get_issue_api_v1_issues__issue_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/reports': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Create Report */
+    post: operations['create_report_api_v1_reports_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/evidence': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Upload Evidence */
+    post: operations['upload_evidence_api_v1_evidence_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/media/{evidence_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Media */
+    get: operations['media_api_v1_media__evidence_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/reports': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** My Reports */
+    get: operations['my_reports_api_v1_me_reports_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -218,6 +337,25 @@ export interface components {
       name: string
       /** Parent Id */
       parent_id: number | null
+    }
+    /** Body_upload_evidence_api_v1_evidence_post */
+    Body_upload_evidence_api_v1_evidence_post: {
+      /**
+       * File
+       * Format: binary
+       * @description JPEG, PNG or WebP photo
+       */
+      file: string
+      /** Photo Lat */
+      photo_lat?: number | null
+      /** Photo Lng */
+      photo_lng?: number | null
+      /** Photo Taken At */
+      photo_taken_at?: string | null
+      /** Pin Lat */
+      pin_lat?: number | null
+      /** Pin Lng */
+      pin_lng?: number | null
     }
     /** CategoryIn */
     CategoryIn: {
@@ -352,6 +490,24 @@ export interface components {
       /** Reason */
       reason: string
     }
+    /** EvidenceOut */
+    EvidenceOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Url */
+      url: string
+      /** Width */
+      width: number
+      /** Height */
+      height: number
+      /** Provenance */
+      provenance: {
+        [key: string]: unknown
+      }
+    }
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -365,6 +521,111 @@ export interface components {
       label: string
       /** Weight */
       weight: number
+    }
+    /** IssueDetail */
+    IssueDetail: {
+      /** Id */
+      id: number
+      /** Ref */
+      ref: string
+      /** Title */
+      title: string
+      /** Category Id */
+      category_id: number
+      /** Category Slug */
+      category_slug: string
+      /** Status */
+      status: string
+      /** Visibility */
+      visibility: string
+      point: components['schemas']['Point']
+      /** Approximate Location */
+      approximate_location: boolean
+      /** Report Count */
+      report_count: number
+      /** Severity */
+      severity: number
+      /** Confidence */
+      confidence: number
+      /** Evidence Levels */
+      evidence_levels: string[]
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+      /**
+       * Last Observed At
+       * Format: date-time
+       */
+      last_observed_at: string
+      /** Area Name */
+      area_name: string | null
+      /** Hazard Flags */
+      hazard_flags: string[]
+      /** Severity Parts */
+      severity_parts: components['schemas']['ScorePart'][]
+      /** Confidence Parts */
+      confidence_parts: components['schemas']['ScorePart'][]
+      /** Reports */
+      reports: components['schemas']['ReportPublic'][]
+      /** Timeline */
+      timeline: components['schemas']['TimelineEvent'][]
+    }
+    /** IssuePage */
+    IssuePage: {
+      /** Items */
+      items: components['schemas']['IssueSummary'][]
+      /** Total */
+      total: number
+    }
+    /** IssueSummary */
+    IssueSummary: {
+      /** Id */
+      id: number
+      /** Ref */
+      ref: string
+      /** Title */
+      title: string
+      /** Category Id */
+      category_id: number
+      /** Category Slug */
+      category_slug: string
+      /** Status */
+      status: string
+      /** Visibility */
+      visibility: string
+      point: components['schemas']['Point']
+      /** Approximate Location */
+      approximate_location: boolean
+      /** Report Count */
+      report_count: number
+      /** Severity */
+      severity: number
+      /** Confidence */
+      confidence: number
+      /** Evidence Levels */
+      evidence_levels: string[]
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+      /**
+       * Last Observed At
+       * Format: date-time
+       */
+      last_observed_at: string
     }
     /** LoginIn */
     LoginIn: {
@@ -392,6 +653,90 @@ export interface components {
       display_name: string
       role: components['schemas']['Role']
     }
+    /** MyReportOut */
+    MyReportOut: {
+      /** Id */
+      id: number
+      /** Issue Id */
+      issue_id: number
+      /** Issue Ref */
+      issue_ref: string
+      /** Issue Title */
+      issue_title: string
+      /** Issue Status */
+      issue_status: string
+      /** Observation Type */
+      observation_type: string
+      /** Description */
+      description: string
+      /** Moderation State */
+      moderation_state: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+    }
+    /** NearbyIssue */
+    NearbyIssue: {
+      /** Id */
+      id: number
+      /** Ref */
+      ref: string
+      /** Title */
+      title: string
+      /** Category Id */
+      category_id: number
+      /** Category Slug */
+      category_slug: string
+      /** Status */
+      status: string
+      /** Visibility */
+      visibility: string
+      point: components['schemas']['Point']
+      /** Approximate Location */
+      approximate_location: boolean
+      /** Report Count */
+      report_count: number
+      /** Severity */
+      severity: number
+      /** Confidence */
+      confidence: number
+      /** Evidence Levels */
+      evidence_levels: string[]
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+      /**
+       * Last Observed At
+       * Format: date-time
+       */
+      last_observed_at: string
+      /** Distance M */
+      distance_m: number
+      /** Same Category */
+      same_category: boolean
+    }
+    /**
+     * ObservationType
+     * @description Upgrade U3: typed observations make community verification structured data.
+     * @enum {string}
+     */
+    ObservationType: 'new' | 'still_present' | 'looks_fixed' | 'got_worse'
+    /** Point */
+    Point: {
+      /** Lat */
+      lat: number
+      /** Lng */
+      lng: number
+    }
     /** RegisterIn */
     RegisterIn: {
       /**
@@ -404,6 +749,75 @@ export interface components {
       /** Password */
       password: string
     }
+    /** ReportCreateIn */
+    ReportCreateIn: {
+      /** Category Id */
+      category_id: number
+      /** Description */
+      description: string
+      /** Lat */
+      lat: number
+      /** Lng */
+      lng: number
+      /** Hazard Flags */
+      hazard_flags?: string[]
+      /** @default new */
+      observation_type: components['schemas']['ObservationType']
+      /**
+       * Issue Id
+       * @description Link to an existing issue instead of creating one.
+       */
+      issue_id?: number | null
+      /** Evidence Ids */
+      evidence_ids?: string[]
+      /**
+       * Idempotency Key
+       * Format: uuid
+       */
+      idempotency_key: string
+      /**
+       * Match Reason
+       * @description Why the reporter linked to this issue (shown suggestion data).
+       */
+      match_reason?: {
+        [key: string]: unknown
+      } | null
+    }
+    /** ReportCreatedOut */
+    ReportCreatedOut: {
+      /** Report Id */
+      report_id: number
+      /** Issue Id */
+      issue_id: number
+      /** Issue Ref */
+      issue_ref: string
+      /** Created Issue */
+      created_issue: boolean
+      /** Held For Review */
+      held_for_review: boolean
+      /** Pii Flags */
+      pii_flags: string[]
+    }
+    /** ReportPublic */
+    ReportPublic: {
+      /** Id */
+      id: number
+      /** Observation Type */
+      observation_type: string
+      /** Description */
+      description: string | null
+      /** Moderation State */
+      moderation_state: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Is Mine */
+      is_mine: boolean
+      /** Photos */
+      photos: components['schemas']['EvidenceOut'][]
+    }
     /**
      * Role
      * @description Report section 5. Every privileged action is checked on the server.
@@ -415,6 +829,35 @@ export interface components {
       role: components['schemas']['Role']
       /** Reason */
       reason: string
+    }
+    /** ScorePart */
+    ScorePart: {
+      /** Key */
+      key: string
+      /** Points */
+      points: number
+    }
+    /** TimelineEvent */
+    TimelineEvent: {
+      /** Type */
+      type: string
+      /** Actor Role */
+      actor_role: string | null
+      /** From Status */
+      from_status: string | null
+      /** To Status */
+      to_status: string | null
+      /** Reason */
+      reason: string | null
+      /** Data */
+      data: {
+        [key: string]: unknown
+      }
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
     }
     /** ValidationError */
     ValidationError: {
@@ -778,6 +1221,221 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_issues_api_v1_issues_get: {
+    parameters: {
+      query?: {
+        bbox?: string | null
+        category?: string[] | null
+        status?: string
+        q?: string | null
+        limit?: number
+        offset?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['IssuePage']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  nearby_api_v1_issues_nearby_get: {
+    parameters: {
+      query: {
+        lat: number
+        lng: number
+        category_id?: number | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['NearbyIssue'][]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  get_issue_api_v1_issues__issue_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        issue_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['IssueDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_report_api_v1_reports_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReportCreateIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReportCreatedOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  upload_evidence_api_v1_evidence_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['Body_upload_evidence_api_v1_evidence_post']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EvidenceOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  media_api_v1_media__evidence_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        evidence_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  my_reports_api_v1_me_reports_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MyReportOut'][]
         }
       }
     }

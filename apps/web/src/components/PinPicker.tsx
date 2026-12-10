@@ -1,0 +1,101 @@
+import { Map as MLMap, Marker, NavigationControl } from 'maplibre-gl'
+import 'maplibre-gl/dist/maplibre-gl.css'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { MAP_STYLE, NAGPUR_CENTER } from '../lib/geo'
+
+type Point = { lat: number; lng: number }
+
+/**
+ * Tap the map to drop a pin, drag to adjust, or use device location (with permission).
+ * GPS is often inaccurate on low-end phones, so the pin is always adjustable (report 11).
+ */
+export function PinPicker({ value, onChange }: { value: Point | null; onChange: (p: Point) => void }) {
+  const { t } = useTranslation()
+  const ref = useRef<HTMLDivElement>(null)
+  const mapRef = useRef<MLMap | null>(null)
+  const markerRef = useRef<Marker | null>(null)
+  const changeRef = useRef(onChange)
+  useEffect(() => {
+    changeRef.current = onChange
+  })
+  const [locating, setLocating] = useState(false)
+  const [geoError, setGeoError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!ref.current) return
+    const map = new MLMap({
+      container: ref.current,
+      style: MAP_STYLE,
+      center: value ? [value.lng, value.lat] : NAGPUR_CENTER,
+      zoom: value ? 17 : 14,
+    })
+    map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
+    map.on('click', (e) => changeRef.current({ lat: round(e.lngLat.lat), lng: round(e.lngLat.lng) }))
+    mapRef.current = map
+    return () => map.remove()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !value) return
+    if (!markerRef.current) {
+      markerRef.current = new Marker({ color: '#b45309', draggable: true })
+        .setLngLat([value.lng, value.lat])
+        .addTo(map)
+      markerRef.current.on('dragend', () => {
+        const p = markerRef.current!.getLngLat()
+        changeRef.current({ lat: round(p.lat), lng: round(p.lng) })
+      })
+    } else markerRef.current.setLngLat([value.lng, value.lat])
+  }, [value])
+
+  function locate() {
+    if (!navigator.geolocation) return setGeoError(t('report.geoUnavailable'))
+    setLocating(true)
+    setGeoError(null)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false)
+        const p = { lat: round(pos.coords.latitude), lng: round(pos.coords.longitude) }
+        changeRef.current(p)
+        mapRef.current?.flyTo({ center: [p.lng, p.lat], zoom: 17 })
+      },
+      () => {
+        setLocating(false)
+        setGeoError(t('report.geoDenied'))
+      },
+      { enableHighAccuracy: true, timeout: 10_000 },
+    )
+  }
+
+  return (
+    <div>
+      <div
+        ref={ref}
+        className="h-72 w-full rounded-xl border border-navy-100 sm:h-96"
+        aria-label={t('report.mapLabel')}
+        role="application"
+      />
+      <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
+        <button
+          type="button"
+          onClick={locate}
+          disabled={locating}
+          className="rounded-md border border-navy-100 bg-white px-3 py-1.5 hover:bg-navy-50"
+        >
+          {locating ? t('report.locating') : t('report.useMyLocation')}
+        </button>
+        <span className="text-navy-700" aria-live="polite">
+          {value
+            ? t('report.pinAt', { lat: value.lat.toFixed(5), lng: value.lng.toFixed(5) })
+            : t('report.tapMap')}
+        </span>
+        {geoError && <span className="text-amber-600">{geoError}</span>}
+      </div>
+    </div>
+  )
+}
+
+const round = (n: number) => Math.round(n * 1e6) / 1e6

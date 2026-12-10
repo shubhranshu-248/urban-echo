@@ -21,8 +21,8 @@ and treats "resolved" as a claim that needs evidence and community confirmation.
 | Milestone | Scope | State |
 | --- | --- | --- |
 | M1 Foundation | Repo, schema, migrations, auth, roles, categories, areas, CI | Done |
-| M2 Observe | Match-first reporting, map, evidence upload | Next |
-| M3 Connect | Related-report matching, priority, recurrence | Planned |
+| M2 Observe | Match-first reporting, map, issue pages, photo evidence | Done |
+| M3 Connect | Related-report matching, priority, recurrence | Next |
 | M4 Account | Moderation, lifecycle, resolution verification | Planned |
 | M5 Understand | Neighbourhood Pulse, dossiers, accessibility, demo | Planned |
 

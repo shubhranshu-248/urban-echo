@@ -444,6 +444,385 @@
      }
     }
    }
+  },
+  "/api/v1/issues": {
+   "get": {
+    "tags": [
+     "issues"
+    ],
+    "summary": "List Issues",
+    "operationId": "list_issues_api_v1_issues_get",
+    "parameters": [
+     {
+      "name": "bbox",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Bbox"
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Category"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(open|resolved|all)$",
+       "default": "open",
+       "title": "Status"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 80
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 500,
+       "minimum": 1,
+       "default": 200,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Offset"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IssuePage"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/issues/nearby": {
+   "get": {
+    "tags": [
+     "issues"
+    ],
+    "summary": "Nearby",
+    "operationId": "nearby_api_v1_issues_nearby_get",
+    "parameters": [
+     {
+      "name": "lat",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "number",
+       "maximum": 90,
+       "minimum": -90,
+       "title": "Lat"
+      }
+     },
+     {
+      "name": "lng",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "number",
+       "maximum": 180,
+       "minimum": -180,
+       "title": "Lng"
+      }
+     },
+     {
+      "name": "category_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Category Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/NearbyIssue"
+         },
+         "title": "Response Nearby Api V1 Issues Nearby Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/issues/{issue_id}": {
+   "get": {
+    "tags": [
+     "issues"
+    ],
+    "summary": "Get Issue",
+    "operationId": "get_issue_api_v1_issues__issue_id__get",
+    "parameters": [
+     {
+      "name": "issue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Issue Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IssueDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/reports": {
+   "post": {
+    "tags": [
+     "reports"
+    ],
+    "summary": "Create Report",
+    "operationId": "create_report_api_v1_reports_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReportCreateIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReportCreatedOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/evidence": {
+   "post": {
+    "tags": [
+     "reports"
+    ],
+    "summary": "Upload Evidence",
+    "operationId": "upload_evidence_api_v1_evidence_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_evidence_api_v1_evidence_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvidenceOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/media/{evidence_id}": {
+   "get": {
+    "tags": [
+     "reports"
+    ],
+    "summary": "Media",
+    "operationId": "media_api_v1_media__evidence_id__get",
+    "parameters": [
+     {
+      "name": "evidence_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Evidence Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me/reports": {
+   "get": {
+    "tags": [
+     "reports"
+    ],
+    "summary": "My Reports",
+    "operationId": "my_reports_api_v1_me_reports_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/MyReportOut"
+         },
+         "type": "array",
+         "title": "Response My Reports Api V1 Me Reports Get"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -560,6 +939,86 @@
      "parent_id"
     ],
     "title": "AreaSummary"
+   },
+   "Body_upload_evidence_api_v1_evidence_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "File",
+      "description": "JPEG, PNG or WebP photo"
+     },
+     "photo_lat": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 90.0,
+        "minimum": -90.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo Lat"
+     },
+     "photo_lng": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 180.0,
+        "minimum": -180.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo Lng"
+     },
+     "photo_taken_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo Taken At"
+     },
+     "pin_lat": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 90.0,
+        "minimum": -90.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pin Lat"
+     },
+     "pin_lng": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 180.0,
+        "minimum": -180.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pin Lng"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_upload_evidence_api_v1_evidence_post"
    },
    "CategoryIn": {
     "properties": {
@@ -831,6 +1290,41 @@
     ],
     "title": "CategoryUpdateIn"
    },
+   "EvidenceOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "width": {
+      "type": "integer",
+      "title": "Width"
+     },
+     "height": {
+      "type": "integer",
+      "title": "Height"
+     },
+     "provenance": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Provenance"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "url",
+     "width",
+     "height",
+     "provenance"
+    ],
+    "title": "EvidenceOut"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -871,6 +1365,265 @@
      "weight"
     ],
     "title": "HazardFlag"
+   },
+   "IssueDetail": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "ref": {
+      "type": "string",
+      "title": "Ref"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "category_id": {
+      "type": "integer",
+      "title": "Category Id"
+     },
+     "category_slug": {
+      "type": "string",
+      "title": "Category Slug"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "visibility": {
+      "type": "string",
+      "title": "Visibility"
+     },
+     "point": {
+      "$ref": "#/components/schemas/Point"
+     },
+     "approximate_location": {
+      "type": "boolean",
+      "title": "Approximate Location"
+     },
+     "report_count": {
+      "type": "integer",
+      "title": "Report Count"
+     },
+     "severity": {
+      "type": "integer",
+      "title": "Severity"
+     },
+     "confidence": {
+      "type": "integer",
+      "title": "Confidence"
+     },
+     "evidence_levels": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Evidence Levels"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     },
+     "last_observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Observed At"
+     },
+     "area_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Area Name"
+     },
+     "hazard_flags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Hazard Flags"
+     },
+     "severity_parts": {
+      "items": {
+       "$ref": "#/components/schemas/ScorePart"
+      },
+      "type": "array",
+      "title": "Severity Parts"
+     },
+     "confidence_parts": {
+      "items": {
+       "$ref": "#/components/schemas/ScorePart"
+      },
+      "type": "array",
+      "title": "Confidence Parts"
+     },
+     "reports": {
+      "items": {
+       "$ref": "#/components/schemas/ReportPublic"
+      },
+      "type": "array",
+      "title": "Reports"
+     },
+     "timeline": {
+      "items": {
+       "$ref": "#/components/schemas/TimelineEvent"
+      },
+      "type": "array",
+      "title": "Timeline"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "ref",
+     "title",
+     "category_id",
+     "category_slug",
+     "status",
+     "visibility",
+     "point",
+     "approximate_location",
+     "report_count",
+     "severity",
+     "confidence",
+     "evidence_levels",
+     "created_at",
+     "updated_at",
+     "last_observed_at",
+     "area_name",
+     "hazard_flags",
+     "severity_parts",
+     "confidence_parts",
+     "reports",
+     "timeline"
+    ],
+    "title": "IssueDetail"
+   },
+   "IssuePage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/IssueSummary"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "IssuePage"
+   },
+   "IssueSummary": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "ref": {
+      "type": "string",
+      "title": "Ref"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "category_id": {
+      "type": "integer",
+      "title": "Category Id"
+     },
+     "category_slug": {
+      "type": "string",
+      "title": "Category Slug"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "visibility": {
+      "type": "string",
+      "title": "Visibility"
+     },
+     "point": {
+      "$ref": "#/components/schemas/Point"
+     },
+     "approximate_location": {
+      "type": "boolean",
+      "title": "Approximate Location"
+     },
+     "report_count": {
+      "type": "integer",
+      "title": "Report Count"
+     },
+     "severity": {
+      "type": "integer",
+      "title": "Severity"
+     },
+     "confidence": {
+      "type": "integer",
+      "title": "Confidence"
+     },
+     "evidence_levels": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Evidence Levels"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     },
+     "last_observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Observed At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "ref",
+     "title",
+     "category_id",
+     "category_slug",
+     "status",
+     "visibility",
+     "point",
+     "approximate_location",
+     "report_count",
+     "severity",
+     "confidence",
+     "evidence_levels",
+     "created_at",
+     "updated_at",
+     "last_observed_at"
+    ],
+    "title": "IssueSummary"
    },
    "LoginIn": {
     "properties": {
@@ -922,6 +1675,192 @@
     "title": "MeOut",
     "description": "The signed-in user's own view. Email is shown only to its owner."
    },
+   "MyReportOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "issue_id": {
+      "type": "integer",
+      "title": "Issue Id"
+     },
+     "issue_ref": {
+      "type": "string",
+      "title": "Issue Ref"
+     },
+     "issue_title": {
+      "type": "string",
+      "title": "Issue Title"
+     },
+     "issue_status": {
+      "type": "string",
+      "title": "Issue Status"
+     },
+     "observation_type": {
+      "type": "string",
+      "title": "Observation Type"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "moderation_state": {
+      "type": "string",
+      "title": "Moderation State"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "issue_id",
+     "issue_ref",
+     "issue_title",
+     "issue_status",
+     "observation_type",
+     "description",
+     "moderation_state",
+     "created_at"
+    ],
+    "title": "MyReportOut"
+   },
+   "NearbyIssue": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "ref": {
+      "type": "string",
+      "title": "Ref"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "category_id": {
+      "type": "integer",
+      "title": "Category Id"
+     },
+     "category_slug": {
+      "type": "string",
+      "title": "Category Slug"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "visibility": {
+      "type": "string",
+      "title": "Visibility"
+     },
+     "point": {
+      "$ref": "#/components/schemas/Point"
+     },
+     "approximate_location": {
+      "type": "boolean",
+      "title": "Approximate Location"
+     },
+     "report_count": {
+      "type": "integer",
+      "title": "Report Count"
+     },
+     "severity": {
+      "type": "integer",
+      "title": "Severity"
+     },
+     "confidence": {
+      "type": "integer",
+      "title": "Confidence"
+     },
+     "evidence_levels": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Evidence Levels"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     },
+     "last_observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Observed At"
+     },
+     "distance_m": {
+      "type": "integer",
+      "title": "Distance M"
+     },
+     "same_category": {
+      "type": "boolean",
+      "title": "Same Category"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "ref",
+     "title",
+     "category_id",
+     "category_slug",
+     "status",
+     "visibility",
+     "point",
+     "approximate_location",
+     "report_count",
+     "severity",
+     "confidence",
+     "evidence_levels",
+     "created_at",
+     "updated_at",
+     "last_observed_at",
+     "distance_m",
+     "same_category"
+    ],
+    "title": "NearbyIssue"
+   },
+   "ObservationType": {
+    "type": "string",
+    "enum": [
+     "new",
+     "still_present",
+     "looks_fixed",
+     "got_worse"
+    ],
+    "title": "ObservationType",
+    "description": "Upgrade U3: typed observations make community verification structured data."
+   },
+   "Point": {
+    "properties": {
+     "lat": {
+      "type": "number",
+      "title": "Lat"
+     },
+     "lng": {
+      "type": "number",
+      "title": "Lng"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lat",
+     "lng"
+    ],
+    "title": "Point"
+   },
    "RegisterIn": {
     "properties": {
      "email": {
@@ -949,6 +1888,187 @@
      "password"
     ],
     "title": "RegisterIn"
+   },
+   "ReportCreateIn": {
+    "properties": {
+     "category_id": {
+      "type": "integer",
+      "title": "Category Id"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 10,
+      "title": "Description"
+     },
+     "lat": {
+      "type": "number",
+      "maximum": 90.0,
+      "minimum": -90.0,
+      "title": "Lat"
+     },
+     "lng": {
+      "type": "number",
+      "maximum": 180.0,
+      "minimum": -180.0,
+      "title": "Lng"
+     },
+     "hazard_flags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 12,
+      "title": "Hazard Flags"
+     },
+     "observation_type": {
+      "$ref": "#/components/schemas/ObservationType",
+      "default": "new"
+     },
+     "issue_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Issue Id",
+      "description": "Link to an existing issue instead of creating one."
+     },
+     "evidence_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "maxItems": 4,
+      "title": "Evidence Ids"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Idempotency Key"
+     },
+     "match_reason": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Match Reason",
+      "description": "Why the reporter linked to this issue (shown suggestion data)."
+     }
+    },
+    "type": "object",
+    "required": [
+     "category_id",
+     "description",
+     "lat",
+     "lng",
+     "idempotency_key"
+    ],
+    "title": "ReportCreateIn"
+   },
+   "ReportCreatedOut": {
+    "properties": {
+     "report_id": {
+      "type": "integer",
+      "title": "Report Id"
+     },
+     "issue_id": {
+      "type": "integer",
+      "title": "Issue Id"
+     },
+     "issue_ref": {
+      "type": "string",
+      "title": "Issue Ref"
+     },
+     "created_issue": {
+      "type": "boolean",
+      "title": "Created Issue"
+     },
+     "held_for_review": {
+      "type": "boolean",
+      "title": "Held For Review"
+     },
+     "pii_flags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Pii Flags"
+     }
+    },
+    "type": "object",
+    "required": [
+     "report_id",
+     "issue_id",
+     "issue_ref",
+     "created_issue",
+     "held_for_review",
+     "pii_flags"
+    ],
+    "title": "ReportCreatedOut"
+   },
+   "ReportPublic": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "observation_type": {
+      "type": "string",
+      "title": "Observation Type"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "moderation_state": {
+      "type": "string",
+      "title": "Moderation State"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "is_mine": {
+      "type": "boolean",
+      "title": "Is Mine"
+     },
+     "photos": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceOut"
+      },
+      "type": "array",
+      "title": "Photos"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "observation_type",
+     "description",
+     "moderation_state",
+     "created_at",
+     "is_mine",
+     "photos"
+    ],
+    "title": "ReportPublic"
    },
    "Role": {
     "type": "string",
@@ -980,6 +2100,97 @@
      "reason"
     ],
     "title": "RoleUpdateIn"
+   },
+   "ScorePart": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "points": {
+      "type": "integer",
+      "title": "Points"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "points"
+    ],
+    "title": "ScorePart"
+   },
+   "TimelineEvent": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "actor_role": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Actor Role"
+     },
+     "from_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "From Status"
+     },
+     "to_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "To Status"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "data": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Data"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "type",
+     "actor_role",
+     "from_status",
+     "to_status",
+     "reason",
+     "data",
+     "created_at"
+    ],
+    "title": "TimelineEvent"
    },
    "ValidationError": {
     "properties": {
