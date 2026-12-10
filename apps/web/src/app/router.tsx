@@ -20,6 +20,9 @@ const pages = {
   transparency: () =>
     import('../features/transparency/TransparencyPage').then((m) => ({ Component: m.TransparencyPage })),
   embed: () => import('../features/transparency/EmbedPage').then((m) => ({ Component: m.EmbedPage })),
+  circles: () => import('../features/circles/CirclesPage').then((m) => ({ Component: m.CirclesPage })),
+  joinCircle: () => import('../features/circles/CirclesPage').then((m) => ({ Component: m.JoinCirclePage })),
+  circle: () => import('../features/circles/CirclePage').then((m) => ({ Component: m.CirclePage })),
   workspace: () =>
     import('../features/workspace/WorkspacePage').then((m) => ({ Component: m.WorkspacePage })),
 }
@@ -47,6 +50,9 @@ export const router = createBrowserRouter([
           { path: 'activity', lazy: pages.activity },
           { path: 'inbox', lazy: pages.inbox },
           { path: 'places', lazy: pages.places },
+          { path: 'circles', lazy: pages.circles },
+          { path: 'circles/join', lazy: pages.joinCircle },
+          { path: 'circles/:id', lazy: pages.circle },
         ],
       },
       { path: 'insights', lazy: pages.insights },

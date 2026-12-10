@@ -560,3 +560,54 @@ export function useScorecard() {
     meta: { persist: true },
   })
 }
+
+// ---- community circles -------------------------------------------------------------------
+
+export type CircleList = components['schemas']['CircleList']
+export type CircleDetail = components['schemas']['CircleDetail']
+export type CircleIn = components['schemas']['CircleIn']
+
+export function useCircles() {
+  return useQuery({ queryKey: ['circles'], queryFn: () => api<CircleList>('/circles') })
+}
+
+export function useCircle(id: number) {
+  return useQuery({
+    queryKey: ['circle', id],
+    enabled: Number.isFinite(id),
+    queryFn: () => api<CircleDetail>(`/circles/${id}`),
+  })
+}
+
+function useCircleMutation<B>(fn: (b: B) => Promise<CircleDetail>) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: (c) => {
+      qc.setQueryData(['circle', c.id], c)
+      void qc.invalidateQueries({ queryKey: ['circles'] })
+    },
+  })
+}
+
+export const useCreateCircle = () =>
+  useCircleMutation((b: CircleIn) =>
+    api<CircleDetail>('/circles', { method: 'POST', body: JSON.stringify(b) }),
+  )
+export const useJoinCircle = () =>
+  useCircleMutation((code: string) =>
+    api<CircleDetail>('/circles/join', { method: 'POST', body: JSON.stringify({ code }) }),
+  )
+export const useRotateCode = (id: number) =>
+  useCircleMutation(() => api<CircleDetail>(`/circles/${id}/invite-code`, { method: 'POST' }))
+
+export function useLeaveCircle() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api<void>(`/circles/${id}/membership`, { method: 'DELETE' }),
+    onSuccess: (_, id) => {
+      qc.removeQueries({ queryKey: ['circle', id] })
+      void qc.invalidateQueries({ queryKey: ['circles'] })
+    },
+  })
+}

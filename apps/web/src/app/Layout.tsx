@@ -54,6 +54,11 @@ export function Layout() {
                   {t('nav.places')}
                 </NavLink>
               )}
+              {me.data && !isStaff && (
+                <NavLink to="/circles" className={linkClass}>
+                  {t('nav.circles')}
+                </NavLink>
+              )}
               {isStaff && (
                 <NavLink to="/workspace" className={linkClass}>
                   {t('nav.workspace')}

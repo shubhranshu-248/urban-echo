@@ -88,7 +88,7 @@ def _may_see(issue: Issue) -> Any:
 
 def notify_followers(
     db: Session, issue: Issue, kind: str, actor_id: uuid.UUID | None, data: dict[str, Any]
-) -> int:
+) -> list[uuid.UUID]:
     recipients = list(
         db.scalars(
             select(Follow.user_id).where(
@@ -98,7 +98,8 @@ def notify_followers(
             )
         )
     )
-    return _deliver(db, recipients, issue.id, kind, data)
+    _deliver(db, recipients, issue.id, kind, data)
+    return recipients
 
 
 def notify_zones(db: Session, issue: Issue, actor_id: uuid.UUID | None) -> int:
@@ -120,6 +121,10 @@ def notify_zones(db: Session, issue: Issue, actor_id: uuid.UUID | None) -> int:
         seen.setdefault(user_id, name)
     for user_id, name in seen.items():
         _deliver(db, [user_id], issue.id, "new_in_zone", {"zone": name})
+    from urban_echo.circles import service as circles  # noqa: PLC0415 (import cycle)
+
+    # One alert per person: someone watching the place already heard about it.
+    circles.notify(db, issue, "new_in_circle", actor_id, skip=set(seen))
     return len(seen)
 
 
@@ -147,8 +152,14 @@ def on_status_change(
     db: Session, issue: Issue, action: str, actor_id: uuid.UUID | None, reason: str | None
 ) -> None:
     kind = ACTION_KINDS.get(action)
-    if kind is not None:
-        notify_followers(db, issue, kind, actor_id, {"reason": reason} if reason else {})
+    if kind is None:
+        return
+    told = notify_followers(db, issue, kind, actor_id, {"reason": reason} if reason else {})
+    if action == "submit_resolution":
+        # Circles around it are asked to go and look: residents' checks drive verification.
+        from urban_echo.circles import service as circles  # noqa: PLC0415 (import cycle)
+
+        circles.notify(db, issue, "fix_to_check", actor_id, skip=set(told))
 
 
 def add_zone(

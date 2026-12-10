@@ -9,6 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from urban_echo import __version__
+from urban_echo.circles.router import router as circles_router
 from urban_echo.connect.router import router as connect_router
 from urban_echo.core import perf
 from urban_echo.core.config import get_settings
@@ -83,6 +84,7 @@ def create_app() -> FastAPI:
     api.include_router(engage_router)
     api.include_router(partner_router)
     api.include_router(transparency_router)
+    api.include_router(circles_router)
     app.include_router(api)
     return app
 

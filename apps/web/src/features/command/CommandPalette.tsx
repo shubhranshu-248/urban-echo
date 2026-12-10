@@ -92,6 +92,9 @@ export function CommandPalette() {
       ...(me
         ? [{ id: 'p-places', group: t('palette.pages'), label: t('nav.places'), ...go('/places') }]
         : []),
+      ...(me
+        ? [{ id: 'p-circles', group: t('palette.pages'), label: t('circles.title'), ...go('/circles') }]
+        : []),
       ...(me && ['partner', 'resolver', 'admin'].includes(me.role)
         ? [{ id: 'p-field', group: t('palette.pages'), label: t('nav.field'), ...go('/field') }]
         : []),

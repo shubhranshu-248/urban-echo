@@ -21,7 +21,8 @@
     "places": "My places",
     "field": "My jobs",
     "demoBadge": "Demo account",
-    "transparency": "Open data"
+    "transparency": "Open data",
+    "circles": "Circles"
   },
   "explore": {
     "title": "What is happening in your neighbourhood",
@@ -590,7 +591,9 @@
       "reopened": "An issue you follow came back and was reopened",
       "closed": "An issue you follow was closed",
       "new_observation": "Someone else observed an issue you follow",
-      "new_in_zone": "New issue near {{zone}}"
+      "new_in_zone": "New issue near {{zone}}",
+      "new_in_circle": "New issue in {{circle}}",
+      "fix_to_check": "{{circle}}: a fix was claimed nearby. Can you check it?"
     }
   },
   "places": {
@@ -730,5 +733,54 @@
     "held": "fixes held",
     "more": "See the map",
     "demo": "Demo data"
+  },
+  "circles": {
+    "title": "Community circles",
+    "intro": "Resident associations and neighbours can look after an area together: see what is open, and walk round to check claimed fixes before they are verified. Circles are private to members.",
+    "mine": "Your circles",
+    "none": "You are not in a circle yet.",
+    "organiser": "Organiser",
+    "member": "Member",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members",
+    "open_one": "{{count}} open issue",
+    "open_other": "{{count}} open issues",
+    "demoJoin": "Join the demo circle",
+    "demoHint": "Try it with {{name}}, which covers the synthetic Echo Nagar data.",
+    "joinTitle": "Join with an invite code",
+    "code": "Invite code",
+    "join": "Join",
+    "createTitle": "Start a circle",
+    "name": "Name",
+    "namePlaceholder": "Gandhi Ward Residents' Association",
+    "description": "What is it for? (optional)",
+    "radius": "Area: {{m}} m around the pin",
+    "create": "Create circle",
+    "pinNeeded": "Tap the map to set the centre of your area.",
+    "demoLabel": "Demo circle",
+    "tilesOpen": "Open in your area",
+    "tilesOverdue": "Past their service target",
+    "tilesChecks": "Fixes waiting for a resident check",
+    "walkTitle": "Fix-check walk",
+    "walkIntro": "Fix claims in your area, in a short walking order. Go and look, then say what you saw: residents' checks are what verification runs on.",
+    "walkEmpty": "No fix claims waiting for a check right now.",
+    "walkMaps": "Open the walk in Maps",
+    "fromPrevious": "{{distance}} from the previous stop",
+    "fromStart": "{{distance}} from the centre",
+    "challengeLeft": "{{time}} left to challenge",
+    "challengeClosed": "Challenge window closed; a moderator decides next",
+    "looksFixed": "Looks fixed",
+    "stillThere": "Still there",
+    "topTitle": "Highest-priority open issues",
+    "invite": "Invite neighbours",
+    "inviteHint": "Share this code or link. Anyone with it can join, and nobody sees who the members are.",
+    "copyLink": "Copy invite link",
+    "copied": "Copied",
+    "rotate": "Make a new code",
+    "leave": "Leave circle",
+    "back": "All circles",
+    "joinPageTitle": "Join a circle",
+    "joinPageIntro": "You've been invited with code {{code}}.",
+    "notFound": "This circle doesn't exist or you're not a member."
   }
 }

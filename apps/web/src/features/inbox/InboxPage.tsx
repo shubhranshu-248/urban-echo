@@ -49,7 +49,10 @@ export function InboxPage() {
               )}
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">
-                  {t(`inbox.kind.${n.kind}`, { zone: String(n.data.zone ?? '') })}
+                  {t(`inbox.kind.${n.kind}`, {
+                    zone: String(n.data.zone ?? ''),
+                    circle: String(n.data.circle ?? ''),
+                  })}
                 </span>
                 <span className="block truncate text-sm">
                   {n.ref} · {n.title}

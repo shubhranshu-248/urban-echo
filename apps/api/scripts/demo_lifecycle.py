@@ -16,6 +16,7 @@ from typing import Any
 from sqlalchemy import exists, select, update
 from sqlalchemy.orm import Session
 
+from urban_echo.circles import service as circles
 from urban_echo.core import demo
 from urban_echo.core.security import hash_password
 from urban_echo.identity.models import Role, User, UserStatus
@@ -245,5 +246,6 @@ def assign_crew(db: Session) -> int:
     ).all()
     for n, issue in enumerate(todo):
         issue.assignee_id = crews[n % len(crews)]
+    circles.ensure_demo(db)
     db.commit()
     return len(todo)

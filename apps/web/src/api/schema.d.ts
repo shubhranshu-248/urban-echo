@@ -836,6 +836,95 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/circles': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Circles */
+    get: operations['circles_api_v1_circles_get']
+    put?: never
+    /** Create */
+    post: operations['create_api_v1_circles_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/circles/join': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Join */
+    post: operations['join_api_v1_circles_join_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/circles/{circle_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Detail
+     * @description Members only: anyone else gets 'not found', so circles can't be discovered.
+     */
+    get: operations['detail_api_v1_circles__circle_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/circles/{circle_id}/membership': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Leave */
+    delete: operations['leave_api_v1_circles__circle_id__membership_delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/circles/{circle_id}/invite-code': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Rotate */
+    post: operations['rotate_api_v1_circles__circle_id__invite_code_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -1171,6 +1260,74 @@ export interface components {
       /** Reason */
       reason: string
     }
+    /** CircleDetail */
+    CircleDetail: {
+      /** Id */
+      id: number
+      /** Name */
+      name: string
+      /** Description */
+      description: string
+      /** Lat */
+      lat: number
+      /** Lng */
+      lng: number
+      /** Radius M */
+      radius_m: number
+      /** Role */
+      role: string
+      /** Members */
+      members: number
+      /** Invite Code */
+      invite_code: string
+      /** Synthetic */
+      synthetic: boolean
+      /** Open Issues */
+      open_issues: number
+      /** Overdue */
+      overdue: number
+      /** Top Open */
+      top_open: components['schemas']['TopIssue'][]
+      /** Walk */
+      walk: components['schemas']['WalkStop'][]
+    }
+    /** CircleIn */
+    CircleIn: {
+      /** Name */
+      name: string
+      /**
+       * Description
+       * @default
+       */
+      description: string
+      /** Lat */
+      lat: number
+      /** Lng */
+      lng: number
+      /** Radius M */
+      radius_m: number
+    }
+    /** CircleList */
+    CircleList: {
+      /** Items */
+      items: components['schemas']['CircleRow'][]
+      demo: components['schemas']['DemoInvite'] | null
+    }
+    /** CircleRow */
+    CircleRow: {
+      /** Id */
+      id: number
+      /** Name */
+      name: string
+      /** Role */
+      role: string
+      /** Members */
+      members: number
+      /** Open Issues */
+      open_issues: number
+      /** Synthetic */
+      synthetic: boolean
+    }
     /** CrewMember */
     CrewMember: {
       /**
@@ -1200,6 +1357,13 @@ export interface components {
        * @enum {string}
        */
       role: 'moderator' | 'partner' | 'resolver'
+    }
+    /** DemoInvite */
+    DemoInvite: {
+      /** Name */
+      name: string
+      /** Invite Code */
+      invite_code: string
     }
     /**
      * Durability
@@ -1447,6 +1611,11 @@ export interface components {
        * Format: date-time
        */
       last_observed_at: string
+    }
+    /** JoinIn */
+    JoinIn: {
+      /** Code */
+      code: string
     }
     /** LinkIn */
     LinkIn: {
@@ -2054,6 +2223,12 @@ export interface components {
       /** Reason */
       reason: string
     }
+    /** TopIssue */
+    TopIssue: {
+      issue: components['schemas']['IssueSummary']
+      /** Sla State */
+      sla_state: string | null
+    }
     /** TransitionIn */
     TransitionIn: {
       /** Action */
@@ -2091,6 +2266,30 @@ export interface components {
       input?: unknown
       /** Context */
       ctx?: Record<string, never>
+    }
+    /** WalkStop */
+    WalkStop: {
+      /** Issue Id */
+      issue_id: number
+      /** Ref */
+      ref: string
+      /** Title */
+      title: string
+      /** Category Slug */
+      category_slug: string
+      /** Lat */
+      lat: number
+      /** Lng */
+      lng: number
+      /**
+       * Challenge Until
+       * Format: date-time
+       */
+      challenge_until: string
+      /** Challenge Open */
+      challenge_open: boolean
+      /** From Previous M */
+      from_previous_m: number
     }
     /** WeekPoint */
     WeekPoint: {
@@ -3651,6 +3850,183 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+    }
+  }
+  circles_api_v1_circles_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CircleList']
+        }
+      }
+    }
+  }
+  create_api_v1_circles_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CircleIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CircleDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  join_api_v1_circles_join_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['JoinIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CircleDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  detail_api_v1_circles__circle_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        circle_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CircleDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  leave_api_v1_circles__circle_id__membership_delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        circle_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  rotate_api_v1_circles__circle_id__invite_code_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        circle_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CircleDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
       }
     }
   }

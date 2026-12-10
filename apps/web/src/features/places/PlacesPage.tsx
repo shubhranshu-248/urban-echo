@@ -17,6 +17,9 @@ export function PlacesPage() {
     <section className="mx-auto max-w-4xl px-4 py-10">
       <h1 className="text-2xl font-semibold">{t('places.title')}</h1>
       <p className="mt-1 max-w-2xl text-sm text-navy-700">{t('places.intro')}</p>
+      <Link to="/circles" className="mt-2 inline-block text-sm font-medium text-teal-600 underline">
+        {t('circles.title')} →
+      </Link>
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
         <Zones />
         <Following />
