@@ -14,12 +14,18 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
-# PostGIS owns these tables; never let autogenerate drop them.
-POSTGIS_TABLES = {"spatial_ref_sys"}
-
-
 def include_object(obj, name, type_, reflected, compare_to):  # type: ignore[no-untyped-def]
-    return not (type_ == "table" and name in POSTGIS_TABLES)
+    """Only compare objects this app owns.
+
+    PostGIS images ship extra tables (spatial_ref_sys, tiger geocoder, topology) that are
+    not in our models; autogenerate must never propose dropping them.
+    """
+    if type_ == "table" and reflected and compare_to is None:
+        return False
+    if type_ == "index" and reflected and compare_to is None:
+        table = getattr(obj, "table", None)
+        return table is not None and table.name in target_metadata.tables
+    return True
 
 
 def run_migrations_offline() -> None:
