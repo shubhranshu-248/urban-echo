@@ -1,0 +1,8 @@
+{
+  "name": "urban-echo-e2e",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end check of the demo path a judge would take.",
+  "scripts": { "demo-path": "node demo-path.mjs" },
+  "dependencies": { "playwright": "^1.50.0" }
+}

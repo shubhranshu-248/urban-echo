@@ -49,7 +49,9 @@ export function DevelopersPage() {
         <div className="rounded-xl border border-navy-100 bg-white p-5">
           <h2 className="text-lg font-semibold">{t('dev.quickTitle')}</h2>
           <p className="mt-1 text-sm text-navy-700">{t('dev.quickText')}</p>
-          <pre className="mt-3 overflow-x-auto rounded bg-navy-900 p-3 text-xs text-white">{QUICK}</pre>
+          <pre tabIndex={0} className="mt-3 overflow-x-auto rounded bg-navy-900 p-3 text-xs text-white">
+            {QUICK}
+          </pre>
           <a href="/api/docs" className="mt-3 inline-block text-sm font-medium text-teal-600 underline">
             {t('dev.docs')} ↗
           </a>

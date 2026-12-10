@@ -56,3 +56,69 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  e2e:
+    # The demo path a judge takes, against a real API, database and production build.
+    runs-on: ubuntu-latest
+    needs: [api, web]
+    services:
+      db:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: urban
+          POSTGRES_PASSWORD: urban
+          POSTGRES_DB: urban_echo
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U urban" --health-interval 5s --health-retries 10
+    env:
+      UE_DATABASE_URL: postgresql+psycopg://urban:urban@localhost:5432/urban_echo
+      UE_COOKIE_SECURE: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: apps/web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - name: API with demo data
+        working-directory: apps/api
+        run: |
+          uv sync --locked
+          uv run alembic upgrade head
+          uv run python scripts/seed.py
+          uv run python scripts/scenario.py seed-demo --reports 150
+          nohup uv run uvicorn urban_echo.main:app --app-dir src --port 8000 > ../../api.log 2>&1 &
+      - name: Web production build
+        working-directory: apps/web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          nohup pnpm preview --port 4173 --strictPort > ../../web.log 2>&1 &
+      - name: Browser
+        working-directory: e2e
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Wait for both servers
+        run: |
+          for i in $(seq 1 60); do
+            curl -fs localhost:8000/api/v1/health >/dev/null && curl -fs localhost:4173 >/dev/null && exit 0
+            sleep 1
+          done
+          cat api.log web.log; exit 1
+      - name: Demo path
+        working-directory: e2e
+        run: npm run demo-path
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failure
+          path: |
+            e2e/failure-*.png
+            api.log
+            web.log

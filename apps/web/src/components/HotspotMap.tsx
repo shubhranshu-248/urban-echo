@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { FeatureCollection } from 'geojson'
 import { LngLatBounds, Map as MLMap, NavigationControl, type GeoJSONSource } from '../lib/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -10,9 +11,10 @@ type Hotspot = Pulse['hotspots'][number]
 /**
  * Grid cells with several open issues, drawn as circles whose area follows the count.
  * Cells below the privacy minimum never reach the browser. The ranked list beside the
- * map is the accessible equivalent, so the map itself is aria-hidden.
+ * map is the accessible equivalent, so the map is labelled as a duplicate (not hidden, since its controls take focus).
  */
 export function HotspotMap({ hotspots }: { hotspots: Hotspot[] }) {
+  const { t } = useTranslation()
   const ref = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MLMap | null>(null)
   const latest = useRef(hotspots)
@@ -57,7 +59,14 @@ export function HotspotMap({ hotspots }: { hotspots: Hotspot[] }) {
     if (mapRef.current) show(mapRef.current, hotspots)
   }, [hotspots])
 
-  return <div ref={ref} className="h-80 w-full rounded-xl border border-navy-100" aria-hidden="true" />
+  return (
+    <div
+      ref={ref}
+      className="h-80 w-full rounded-xl border border-navy-100"
+      role="region"
+      aria-label={t('app.mapLabel')}
+    />
+  )
 }
 
 function show(map: MLMap, spots: Hotspot[]) {

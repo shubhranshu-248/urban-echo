@@ -4,7 +4,8 @@
     "tagline": "Neighbourhood intelligence",
     "prototypeBanner": "Student prototype. Partner and municipal actions shown here are simulated; Urban Echo is not an official government channel and does not replace emergency services.",
     "skipToContent": "Skip to main content",
-    "offline": "You are offline. Showing the last information this device saw; reporting needs a connection."
+    "offline": "You are offline. Showing the last information this device saw; reporting needs a connection.",
+    "mapLabel": "Map. The same issues are listed on this page for keyboard and screen reader use."
   },
   "nav": {
     "explore": "Explore",

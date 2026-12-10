@@ -36,7 +36,9 @@ export function Integrations() {
       <details className="rounded-xl border border-navy-100 bg-white p-4 text-sm">
         <summary className="cursor-pointer font-medium">{t('webhooks.howTo')}</summary>
         <p className="mt-2 text-navy-700">{t('webhooks.howToText')}</p>
-        <pre className="mt-2 overflow-x-auto rounded bg-navy-900 p-3 text-xs text-white">{VERIFY}</pre>
+        <pre tabIndex={0} className="mt-2 overflow-x-auto rounded bg-navy-900 p-3 text-xs text-white">
+          {VERIFY}
+        </pre>
       </details>
     </div>
   )
@@ -162,7 +164,10 @@ function Log({ id }: { id: number }) {
             </summary>
             <p className="mt-2 text-xs text-navy-700">{t('webhooks.signature')}</p>
             <code className="block break-all rounded bg-navy-50 p-1 text-[11px]">{d.signature}</code>
-            <pre className="mt-2 max-h-64 overflow-auto rounded bg-navy-900 p-2 text-[11px] text-white">
+            <pre
+              tabIndex={0}
+              className="mt-2 max-h-64 overflow-auto rounded bg-navy-900 p-2 text-[11px] text-white"
+            >
               {JSON.stringify(d.payload, null, 2)}
             </pre>
           </details>

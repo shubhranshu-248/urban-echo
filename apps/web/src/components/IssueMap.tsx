@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { FeatureCollection, Point as GeoPoint } from 'geojson'
 import { Map as MLMap, NavigationControl, type GeoJSONSource } from '../lib/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -17,7 +18,7 @@ const OPEN = [
 
 /**
  * One marker per canonical issue (report 11), clustered at low zoom. The map is a visual
- * aid: every issue is also in the accessible list next to it, so the map is aria-hidden.
+ * aid: every issue is also in the accessible list next to it, so the map is labelled as a duplicate (not hidden, since its controls take focus).
  */
 export function IssueMap({
   issues,
@@ -31,6 +32,7 @@ export function IssueMap({
   onHover?: (id: number) => void
   className?: string
 }) {
+  const { t } = useTranslation()
   const ref = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MLMap | null>(null)
   const selectRef = useRef(onSelect)
@@ -123,7 +125,14 @@ export function IssueMap({
     }
   }, [issues])
 
-  return <div ref={ref} className={`${className} rounded-xl border border-navy-100`} aria-hidden="true" />
+  return (
+    <div
+      ref={ref}
+      className={`${className} rounded-xl border border-navy-100`}
+      role="region"
+      aria-label={t('app.mapLabel')}
+    />
+  )
 }
 
 function toGeoJSON(issues: IssueSummary[]): FeatureCollection {
