@@ -15,6 +15,7 @@ from urban_echo.core import perf
 from urban_echo.core.config import get_settings
 from urban_echo.core.csrf import csrf_middleware
 from urban_echo.core.db import get_db
+from urban_echo.core.storage import VercelHeadersMiddleware
 from urban_echo.engage.router import router as engage_router
 from urban_echo.geo.router import router as geo_router
 from urban_echo.identity.router import router as identity_router
@@ -49,6 +50,7 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["content-type", "x-requested-with", "idempotency-key"],
     )
+    app.add_middleware(VercelHeadersMiddleware)
 
     api = APIRouter(prefix="/api/v1")
 

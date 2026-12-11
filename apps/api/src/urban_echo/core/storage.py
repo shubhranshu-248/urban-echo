@@ -6,7 +6,7 @@ the API streams them only after checking the evidence is visible (report 13.1:
 """
 
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 from urban_echo.core.config import get_settings
 
@@ -61,3 +61,22 @@ def get_storage() -> Storage:
     if s.storage_backend == "blob":
         return BlobStorage()
     return LocalStorage(s.media_dir)
+
+
+class VercelHeadersMiddleware:
+    """Expose each request's headers to the Vercel SDK.
+
+    New Blob stores authenticate with OIDC (BLOB_STORE_ID plus the per-request
+    ``x-vercel-oidc-token`` header) instead of a BLOB_READ_WRITE_TOKEN. The SDK reads
+    that header from a context variable, so set it before the endpoint runs.
+    """
+
+    def __init__(self, app: Any) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        if scope["type"] == "http" and get_settings().storage_backend == "blob":
+            from vercel.headers import headers_from_asgi_scope, set_headers
+
+            set_headers(headers_from_asgi_scope(scope))
+        await self.app(scope, receive, send)
